@@ -1,0 +1,24 @@
+{
+  "name": "roi-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.337",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "fazis1": "node --env-file-if-exists=.env fazis-1-kerdes-valasz.ts",
+    "fazis2a": "node --env-file-if-exists=.env fazis-2a-visszakerdezes.ts",
+    "fazis2b": "node --env-file-if-exists=.env fazis-2b-capex.ts",
+    "fazis2c": "node --env-file-if-exists=.env fazis-2c-teljes-roi.ts",
+    "fazis3": "node --env-file-if-exists=.env fazis-3-roi-agent.ts",
+    "test": "node --test"
+  }
+}

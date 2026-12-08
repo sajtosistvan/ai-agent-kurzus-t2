@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ROI-kalkulátor agent: négy fázis lépésről lépésre</title>
+<style>
+:root{--bg:#141414;--panel:#222;--panel2:#2c2c2c;--line:#3a3a3a;--text:#fff;--soft:#dcdcdc;--muted:#9a9a9a;
+  --accent:#4285F4;--user:#26A69A;--asst:#7E57C2;--tool:#FFAB40;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:18px;padding:14px 26px;border-bottom:1px solid var(--line)}
+header h1{font-family:var(--mono);font-size:17px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.phases{display:flex;gap:8px;margin-left:auto}
+.phase{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line);color:var(--muted);transition:all .25s}
+.phase.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:18px;padding:18px 26px;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+#step-title{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1.25;margin-bottom:8px}
+#step-text{font-size:16px;line-height:1.5;color:var(--soft);min-height:72px}
+svg{width:100%;height:auto;max-height:38vh;display:block}
+.node rect{fill:var(--panel2);stroke:var(--line);stroke-width:2;transition:all .25s}
+.node text{fill:var(--soft);font-family:var(--mono);font-size:15px;font-weight:600;text-anchor:middle}
+.node .sub{fill:var(--muted);font-size:11px;font-weight:400}
+.node.on rect{stroke:var(--accent);fill:#1d2c47}
+.node.on text{fill:#fff}
+.edge{stroke:var(--line);stroke-width:2.5;fill:none;transition:all .25s}
+.edge.on{stroke:var(--accent);stroke-width:4}
+.elabel{fill:var(--muted);font-family:var(--mono);font-size:11px;text-anchor:middle;transition:fill .25s}
+.elabel.on{fill:#fff}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{border-radius:10px;padding:6px 12px;border-left:4px solid var(--line);background:var(--panel2);font-size:13px;line-height:1.4;color:var(--soft)}
+.msg b{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+.msg.user{border-color:var(--user)} .msg.user b{color:var(--user)}
+.msg.asst{border-color:var(--asst)} .msg.asst b{color:var(--asst)}
+.msg.tool{border-color:var(--tool)} .msg.tool b{color:var(--tool)}
+.msg.new{outline:2px solid var(--accent);outline-offset:1px}
+.msg code,.stop code{font-family:var(--mono);font-size:12.5px;color:#fff}
+.empty{color:var(--muted);font-size:14px}
+pre{font-family:var(--mono);font-size:11.5px;line-height:1.6;overflow:auto}
+pre span{display:block;padding:0 8px;border-radius:5px;color:#8f8f8f;white-space:pre}
+pre span.on{background:#1d2c47;color:#fff}
+.stop{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:20px}
+footer{display:flex;align-items:center;gap:14px;padding:12px 26px;border-top:1px solid var(--line)}
+button{font-family:var(--mono);font-size:14px;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 18px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.35;cursor:default}
+#counter{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.bar{flex:1;height:5px;background:var(--panel2);border-radius:3px;overflow:hidden}
+#bar-fg{height:100%;background:var(--accent);width:0;transition:width .25s}
+.hint{font-size:12px;color:var(--muted)}
+
+.tabs{display:flex;gap:6px}
+.tab{font-family:var(--mono);font-size:13px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#ph-title{font-family:var(--mono);font-size:15px;font-weight:700;color:#fff}
+#ph-uj{font-size:13.5px;color:var(--soft);margin-top:3px}
+.phasebox{padding:10px 26px;border-bottom:1px solid var(--line);background:#1a1f2b}
+pre span.uj{color:#c9b458}
+pre span.uj.on{color:#ffe28a}
+.legend{font-size:12px;color:#c9b458;margin-top:6px}
+.node.hidden,.edge.hidden,.elabel.hidden{display:none}
+header h1{font-size:15px}
+</style></head>
+<body>
+<header>
+  <h1>ROI-kalkulátor agent</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="phases">
+    <span class="phase" data-p="erzekel">érzékel</span>
+    <span class="phase" data-p="tervez">tervez</span>
+    <span class="phase" data-p="cselekszik">cselekszik</span>
+    <span class="phase" data-p="ellenoriz">ellenőriz</span>
+  </div>
+</header>
+<div class="phasebox"><div id="ph-title"></div><div id="ph-uj"></div></div>
+<main>
+  <div class="col">
+    <div class="card">
+      <div class="label" id="step-no"></div>
+      <div id="step-title"></div>
+      <div id="step-text"></div>
+    </div>
+    <div class="card">
+      <div class="label">Ki kivel beszél</div>
+      <svg viewBox="0 20 720 270" role="img" aria-label="A felhasználó, az agent loop, a modell és az eszköz kapcsolata">
+        <defs><marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="context-stroke"/></marker></defs>
+        <path class="edge" id="e-te-kod" d="M150,62 H262" marker-end="url(#ah)"/>
+        <path class="edge" id="e-kod-te" d="M262,98 H150" marker-end="url(#ah)"/>
+        <path class="edge" id="e-kod-modell" d="M458,62 H570" marker-end="url(#ah)"/>
+        <path class="edge" id="e-modell-kod" d="M570,98 H458" marker-end="url(#ah)"/>
+        <path class="edge tool" id="e-kod-eszkoz" d="M330,122 V208" marker-end="url(#ah)"/>
+        <path class="edge tool" id="e-eszkoz-kod" d="M390,208 V122" marker-end="url(#ah)"/>
+        <text class="elabel" id="l-te-kod" x="206" y="52">üzenet</text>
+        <text class="elabel" id="l-kod-te" x="206" y="116">válasz</text>
+        <text class="elabel" id="l-kod-modell" x="514" y="52">kérés</text>
+        <text class="elabel" id="l-modell-kod" x="514" y="116">döntés</text>
+        <text class="elabel tool" id="l-kod-eszkoz" x="322" y="170" style="text-anchor:end">számok</text>
+        <text class="elabel tool" id="l-eszkoz-kod" x="398" y="170" style="text-anchor:start">eredmény</text>
+        <g class="node" id="n-te"><rect x="20" y="40" width="130" height="80" rx="12"/><text x="85" y="78">Te</text><text class="sub" x="85" y="98">felhasználó</text></g>
+        <g class="node" id="n-kod"><rect x="262" y="40" width="196" height="80" rx="12"/><text x="360" y="78">Agent loop</text><text class="sub" x="360" y="98">a te kódod és az Agent SDK</text></g>
+        <g class="node" id="n-modell"><rect x="570" y="40" width="130" height="80" rx="12"/><text x="635" y="78">Modell</text><text class="sub" x="635" y="98">LLM</text></g>
+        <g class="node tool" id="n-eszkoz"><rect x="262" y="210" width="196" height="70" rx="12"/><text x="360" y="243" id="tool-name">roi_szamol</text><text class="sub" x="360" y="263" id="tool-sub">eszköz: hard ROI kalkulátor</text></g>
+      </svg>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
+      <div class="label">Az üzenetek listája: ezt kapja meg a modell minden hívásnál</div>
+      <div class="msgs" id="msgs"></div>
+    </div>
+    <div class="card">
+      <div class="label" id="code-label"></div>
+      <pre id="code"></pre>
+      <div class="legend" id="legend"></div>
+      <div class="stop" id="stop"></div>
+    </div>
+  </div>
+</main>
+<footer>
+  <button id="prev">&larr; Vissza</button>
+  <button id="next">Tovább &rarr;</button>
+  <span id="counter"></span>
+  <div class="bar"><div id="bar-fg"></div></div>
+  <span class="hint">Lapozás: nyilak vagy szóköz. Fázisváltás: felül a gombok.</span>
+</footer>
+<script>
+(function(){
+  var PH=[{"id":"1","cim":"1. fázis: kérdés, válasz","uj":"Egy kérdés megy a modellnek, egy válasz jön vissza.","eszkoz":false,"file":"fazis-1-kerdes-valasz.ts","code":[{"t":"const kerdes = \"Könyvelőiroda vagyunk...\";"},{"t":""},{"t":"for await (const uzenet of query({ prompt: kerdes, options: beallitasok })) {"},{"t":"  if (uzenet.type === \"assistant\") kiir(uzenet);   // a modell válasza"},{"t":"  if (uzenet.type === \"result\")    kesz(uzenet);   // összesítés"},{"t":"}"}],"msgs":[{"c":"user","t":"user","h":"Könyvelőiroda vagyunk. A bejövő számlákat kézzel rögzítjük, sok időt visz el."},{"c":"asst","t":"assistant: szöveg","h":"Use case: a bejövő számlák automatikus beolvasása és rögzítése. A megtérülés kapacitásfeloldásból jön. A számoláshoz kell: havi darabszám, egy számla ideje, óraköltség, az AI költsége."}],"steps":[{"p":"erzekel","n":["te","kod"],"e":["te-kod"],"m":1,"code":[0],"t":"A kérdés megérkezik","x":"A felhasználó leír egy folyamatot. Ebből lesz az első, és ebben a fázisban egyetlen üzenet."},{"p":"erzekel","n":["kod","modell"],"e":["kod-modell"],"m":1,"code":[2],"t":"Hívás: a kérdés elmegy a modellnek","x":"Két dolog megy el: a rendszerprompt (a szerep, amit te írtál) és a kérdés."},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":2,"code":[3],"t":"A modell válaszol","x":"A modell megírja a választ, és befejezi a körét. Eszköze nincs, visszakérdezni a prompt szerint nem szabad."},{"p":"","n":["kod","te"],"e":["kod-te"],"m":2,"code":[4],"stop":"Összesen: 1 hívás, 2 üzenet","t":"A válasz megérkezik hozzád","x":"Ennyi. Egy kérdés, egy válasz. Az agent nem emlékszik semmire, nem kérdez vissza, és nem számol. A következő fázisok ezt a hármat adják hozzá."}]},{"id":"2a","cim":"2/a fázis: kérdés, visszakérdezés, válasz","uj":"Több körös beszélgetés: az agent emlékszik az előzményre, ezért vissza tud kérdezni.","eszkoz":false,"file":"fazis-2a-visszakerdezes.ts","code":[{"t":"let beszelgetesId;","uj":true},{"t":"while (true) {","uj":true},{"t":"  for await (const uzenet of query({ prompt: kerdes,"},{"t":"      options: { ...beallitasok, resume: beszelgetesId } })) {","uj":true},{"t":"    if (uzenet.type === \"assistant\") kiir(uzenet);"},{"t":"    if (uzenet.type === \"result\") beszelgetesId = uzenet.session_id;","uj":true},{"t":"  }"},{"t":"  kerdes = await beker(\"[TE] \");","uj":true},{"t":"  if (kerdes === \"\") break;","uj":true},{"t":"}","uj":true}],"msgs":[{"c":"user","t":"user","h":"Könyvelőiroda vagyunk. A bejövő számlákat kézzel rögzítjük, sok időt visz el."},{"c":"asst","t":"assistant: szöveg (kérdés)","h":"Mielőtt a megtérülésről beszélnénk: havonta hány bejövő számlát rögzítetek kézzel?"},{"c":"user","t":"user","h":"Havonta kb. 1200 számla."},{"c":"asst","t":"assistant: szöveg","h":"Use case: havi 1200 bejövő számla automatikus feldolgozása. A megtérülés kapacitásfeloldásból jön. Még kell: egy számla ideje, az óraköltség és az AI költsége."}],"steps":[{"p":"erzekel","n":["te","kod"],"e":["te-kod"],"m":1,"code":[0,1],"t":"A kérdés megérkezik","x":"Ugyanaz a kérdés, mint az 1. fázisban. A különbség a kódban van: most ciklusban vagyunk, és van egy változó a beszélgetés azonosítójának."},{"p":"erzekel","n":["kod","modell"],"e":["kod-modell"],"m":1,"code":[2,3],"t":"1. hívás","x":"Az első körben a beszélgetésnek még nincs azonosítója, tehát új beszélgetés indul."},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":2,"code":[4],"t":"A modell visszakérdez","x":"A visszakérdezés nem külön funkció. A modell sima szöveget írt, ami történetesen kérdés, és befejezte a körét."},{"p":"cselekszik","n":["kod","te"],"e":["kod-te"],"m":2,"code":[5,7],"t":"A kérdés megjelenik nálad, az agent rád vár","x":"A kód megjegyzi a beszélgetés azonosítóját, és megvárja, amit begépelsz. A modell közben nem fut."},{"p":"erzekel","n":["te","kod"],"e":["te-kod"],"m":3,"code":[7],"t":"Válaszolsz","x":"A válaszod új felhasználói üzenet. Ugyanúgy megy a modellnek, mint az első kérdés."},{"p":"ellenoriz","n":["kod","modell"],"e":["kod-modell"],"m":3,"code":[2,3],"t":"2. hívás: az előzménnyel együtt","x":"A resume miatt mind a három üzenet elmegy. E nélkül a modell csak annyit látna: „Havonta kb. 1200 számla”, és nem tudná, mire válasz ez."},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":4,"code":[4],"t":"A modell válaszol","x":"Most már tudja, amit tudnia kell, ezért érdemi választ ad. Számolni még nem tud, a prompt meg is tiltja neki."},{"p":"","n":["kod","te"],"e":["kod-te"],"m":4,"code":[7,8],"stop":"Összesen: 2 hívás, 4 üzenet. Üres sorral kilépsz.","t":"A válasz megérkezik hozzád","x":"A több körös beszélgetéshez egyetlen dolog kellett: emlékezet. A modell magától semmire nem emlékszik, az előzményt minden körben újra megkapja."}]},{"id":"2b","cim":"2/b fázis: kérdés, eszközhasználat, válasz","uj":"A modell eszközt kap: a CAPEX kalkulátort. Egy kérdésedre kétszer fut.","eszkoz":true,"eszkozNev":"capex_szamol","eszkozAl":"eszköz: CAPEX kalkulátor","file":"fazis-2b-capex.ts","code":[{"t":"const capexEszkoz = tool(\"capex_szamol\", leiras, { fejlesztes_honap }, async (be) => {","uj":true},{"t":"  return capexSzamol(be.fejlesztes_honap);    // a mi kódunk számol","uj":true},{"t":"});","uj":true},{"t":""},{"t":"for await (const uzenet of query({ prompt: kerdes,"},{"t":"    options: { ...beallitasok, mcpServers: { roi: eszkozSzerver } } })) {","uj":true},{"t":"  if (uzenet.type === \"assistant\") kiir(uzenet);   // szöveg vagy eszközkérés"},{"t":"  if (uzenet.type === \"user\")      kiir(uzenet);   // az eszköz eredménye","uj":true},{"t":"  if (uzenet.type === \"result\")    kesz(uzenet);"},{"t":"}"}],"msgs":[{"c":"user","t":"user","h":"Könyvelőiroda vagyunk. A bejövő számlákat párosító agent fejlesztése 3 hónapig tart. Mennyibe kerül a bevezetés?"},{"c":"asst","t":"assistant: eszközkérés","h":"<code>capex_szamol({ fejlesztes_honap: 3 })</code>"},{"c":"tool","t":"user: eszköz eredménye","h":"<code>{ ok: true, capex_ft: 2400000, levezetes: \"CAPEX: 3 hónap × 800 000 Ft = 2 400 000 Ft\" }</code>"},{"c":"asst","t":"assistant: szöveg","h":"A bevezetés egyszeri költsége (CAPEX) 2 400 000 Ft."}],"steps":[{"p":"erzekel","n":["te","kod"],"e":["te-kod"],"m":1,"code":[0,1,2],"t":"A kérdés megérkezik","x":"Ez a fázis az 1. fázisra épül: egyetlen kérdés. A kódban megjelent az eszköz: név, leírás, bemenet és egy függvény."},{"p":"erzekel","n":["kod","modell"],"e":["kod-modell"],"m":1,"code":[4,5],"t":"1. hívás: a kérdés és az eszköz leírása","x":"A modell megkapja, hogy létezik egy capex_szamol nevű eszköz, mire való, és hogy egyetlen számot vár: a fejlesztés hosszát hónapban. A függvény kódját nem látja, csak a leírását."},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":2,"code":[6],"t":"A modell dönt: eszközt kér","x":"A modell nem számol fejben. Kiolvassa a szövegből a 3 hónapot, és visszaküld egy eszközkérést. Ő semmit nem futtat le.","stop":"A modell megállt, és eszközt kér"},{"p":"cselekszik","n":["kod","eszkoz"],"e":["kod-eszkoz"],"m":2,"code":[0,1],"t":"Az agent loop lefuttatja a kalkulátort","x":"A függvény a te gépeden fut. Egyetlen szorzás: 3 hónap × 800 000 Ft. A havi költség a kódba van égetve, a modell nem ismeri és nem is kell ismernie."},{"p":"ellenoriz","n":["eszkoz","kod"],"e":["eszkoz-kod"],"m":3,"code":[7],"t":"Az eredmény bekerül az üzenetek közé","x":"Az eszköz eredménye is üzenet. A modell a következő körben ebből látja, mit számolt a kalkulátor."},{"p":"ellenoriz","n":["kod","modell"],"e":["kod-modell"],"m":3,"code":[4,5],"t":"2. hívás: ezt már nem te indítod","x":"Az Agent SDK ciklusa magától újra hívja a modellt, most három üzenettel. Ez az agent loop: addig megy, amíg a modell eszközt kér."},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":4,"code":[6],"t":"A modell válaszol","x":"A szám a kalkulátorból jön, a mondat a modelltől. Nincs több eszközkérés, ezért a ciklus véget ér.","stop":"A modell végzett, a ciklus kilép"},{"p":"","n":["kod","te"],"e":["kod-te"],"m":4,"code":[8],"t":"A válasz megérkezik hozzád","x":"Egyetlen kérdésedre a modell kétszer dolgozott. Te csak a kérdést és a választ látod, a kettő között az agent loop futott.","stop":"Összesen: 2 hívás a modellnek, 1 eszközfuttatás, 4 üzenet"}]},{"id":"2c","cim":"2/c fázis: kérdés, két eszköz egymás után, válasz","uj":"A második eszköz: a teljes hard ROI kalkulátor. A CAPEX-et az első eszköz adja, a modell továbbadja.","eszkoz":true,"eszkozNev":"capex_szamol","eszkozAl":"eszköz: CAPEX kalkulátor","file":"fazis-2c-teljes-roi.ts","code":[{"t":"const capexEszkoz = tool(\"capex_szamol\", leiras, bemenet, capexFuggveny);    // a 2/b fázisból"},{"t":"const roiEszkoz   = tool(\"roi_szamol\", leiras, bemenet, roiFuggveny);","uj":true},{"t":"const eszkozSzerver = createSdkMcpServer({ tools: [capexEszkoz, roiEszkoz] });","uj":true},{"t":""},{"t":"for await (const uzenet of query({ prompt: kerdes,"},{"t":"    options: { ...beallitasok, mcpServers: { roi: eszkozSzerver } } })) {","uj":false},{"t":"  if (uzenet.type === \"assistant\") kiir(uzenet);   // szöveg vagy eszközkérés"},{"t":"  if (uzenet.type === \"user\")      kiir(uzenet);   // az eszköz eredménye","uj":false},{"t":"  if (uzenet.type === \"result\")    kesz(uzenet);"},{"t":"}"}],"msgs":[{"c":"user","t":"user","h":"Könyvelőiroda vagyunk. Havonta 1200 számlát rögzítünk kézzel, egy számla 5 perc. Az óraköltség 6000 Ft, az agent a munka 70 százalékát venné át. AI: havi 40 000 Ft. Fejlesztés 3 hónap, felfutás 4 hónap. Megéri?"},{"c":"asst","t":"assistant: eszközkérés (1.)","h":"<code>capex_szamol({ fejlesztes_honap: 3 })</code>"},{"c":"tool","t":"user: eszköz eredménye","h":"<code>{ ok: true, capex_ft: 2400000 }</code>"},{"c":"asst","t":"assistant: eszközkérés (2.)","h":"<code>roi_szamol({ metrika: \"megterules_ido\", ora_koltseg_ft: 6000, perc_per_tranzakcio: 5, tranzakcio_per_ho: 1200, atvett_arany: 0.7, ai_koltseg_per_ho_ft: 40000, egyszeri_koltseg_ft: 2400000, fejlesztes_honap: 3, felfutas_honap: 4 })</code>"},{"c":"tool","t":"user: eszköz eredménye","h":"<code>{ ok: true, metrika: \"megterules_ido\", ertek: 11, egyseg: \"hónap a projekt indulásától\" }</code>"},{"c":"asst","t":"assistant: szöveg","h":"Megéri: a projekt indulásától a 11. hónapban megtérül. A legnagyobb bizonytalanság a 70 százalékos átvételi arány: ezt érdemes pilotban megmérni."}],"steps":[{"p":"erzekel","n":["te","kod"],"e":["te-kod"],"m":1,"code":[0,1,2],"t":"A kérdés megérkezik, a CAPEX nincs benne","x":"A leírásban minden szám megvan, kivéve az egyszeri költséget. Azt a fejlesztés hosszából kell kiszámolni. A kódban most két eszköz van.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"erzekel","n":["kod","modell"],"e":["kod-modell"],"m":1,"code":[4,5],"t":"1. hívás: a kérdés és a két eszköz leírása","x":"A modell két eszközt lát. A prompt megmondja a sorrendet: előbb a CAPEX, utána a ROI.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":2,"code":[6],"t":"A modell dönt: előbb a CAPEX kell","x":"A ROI kalkulátorhoz hiányzik az egyszeri költség, ezért a modell az első eszközt kéri a 3 hónappal.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor","stop":"A modell megállt, és eszközt kér"},{"p":"cselekszik","n":["kod","eszkoz"],"e":["kod-eszkoz"],"m":2,"code":[0],"t":"Az agent loop lefuttatja a CAPEX kalkulátort","x":"Ugyanaz a függvény, mint a 2/b fázisban: 3 hónap × 800 000 Ft.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"ellenoriz","n":["eszkoz","kod","modell"],"e":["eszkoz-kod","kod-modell"],"m":3,"code":[7],"t":"Az eredmény visszamegy, az agent loop újra hív","x":"A 2 400 000 Ft bekerül az üzenetek közé. A 2. hívást már az Agent SDK indítja.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":4,"code":[6],"t":"A modell dönt: most jöhet a ROI","x":"Az első eszköz eredményét beírja a második bemenetébe (egyszeri_koltseg_ft: 2400000), beállítja a kapcsolót (metrika: megterules_ido), a többi számot a szövegből veszi.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor","stop":"A modell megállt, és a második eszközt kéri"},{"p":"cselekszik","n":["kod","eszkoz"],"e":["kod-eszkoz"],"m":4,"code":[1],"t":"Az agent loop lefuttatja a ROI kalkulátort","x":"AS IS, TO BE, és hónapról hónapra: 3 hónap fejlesztés, utána 4 hónap felfutás. Determinisztikus, tesztelhető.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor"},{"p":"ellenoriz","n":["eszkoz","kod","modell"],"e":["eszkoz-kod","kod-modell"],"m":5,"code":[7],"t":"Az eredmény visszamegy, 3. hívás","x":"A modell öt üzenetet lát: a kérdést, a két eszközkérést és a két eredményt.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":6,"code":[6],"t":"A modell válaszol","x":"A számok a két kalkulátorból jönnek, az indoklás a modelltől. Nincs több eszközkérés, a ciklus véget ér.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor","stop":"A modell végzett, a ciklus kilép"},{"p":"","n":["kod","te"],"e":["kod-te"],"m":6,"code":[8],"t":"A válasz megérkezik hozzád","x":"Egy kérdésre három modellhívás és két eszközfuttatás. Az eszközök láncba kapcsolódtak: az egyik kimenete a másik bemenete lett. Ha a modell másik mutatót is kér, eggyel több kör lesz.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor","stop":"Összesen: 3 hívás a modellnek, 2 eszközfuttatás, 6 üzenet"}]},{"id":"3","cim":"3. fázis: a ROI-kalkulátor agent","uj":"A 2/a és a 2/c együtt: hiányzó számnál visszakérdez, és csak teljes adattal számoltat.","eszkoz":true,"file":"fazis-3-roi-agent.ts","code":[{"t":"const szam = (leiras) => z.number().nullable();     // lehet null: \"nem tudom\"","uj":true},{"t":"const capexEszkoz = tool(\"capex_szamol\", ...);  const roiEszkoz = tool(\"roi_szamol\", ...);"},{"t":""},{"t":"while (true) {                                       // a 2/a fázisból"},{"t":"  for await (const uzenet of query({ prompt: kerdes, options: { ...beallitasok,"},{"t":"      resume: beszelgetesId, mcpServers: { roi: eszkozSzerver } } })) {"},{"t":"    if (uzenet.type === \"assistant\") kiir(uzenet);"},{"t":"    if (uzenet.type === \"user\")      kiir(uzenet);   // a 2/c fázisból"},{"t":"    if (uzenet.type === \"result\") beszelgetesId = uzenet.session_id;"},{"t":"  }"},{"t":"  kerdes = await beker(\"[TE] \");"},{"t":"  if (kerdes === \"\") break;"},{"t":"}"}],"msgs":[{"c":"user","t":"user","h":"Könyvelőiroda vagyunk. Havonta 1200 számlát rögzítünk kézzel, egy számla 5 perc. Az óraköltség 6000 Ft, az AI-használat havi 40 000 Ft lenne. Az éles indulás után 4 hónap alatt éri el a teljes hatást. Megéri agentre bízni?"},{"c":"asst","t":"assistant: szöveg (kérdés)","h":"Két adat hiányzik. Az első: a munka mekkora részét tudná átvenni az agent?"},{"c":"user","t":"user","h":"Kb. a 70 százalékát."},{"c":"asst","t":"assistant: szöveg (kérdés)","h":"Köszönöm. Még egy: hány hónapig tart a fejlesztés az éles indulásig?"},{"c":"user","t":"user","h":"3 hónap."},{"c":"asst","t":"assistant: eszközkérés (1.)","h":"<code>capex_szamol({ fejlesztes_honap: 3 })</code>"},{"c":"tool","t":"user: eszköz eredménye","h":"<code>{ ok: true, capex_ft: 2400000 }</code>"},{"c":"asst","t":"assistant: eszközkérés (2.)","h":"<code>roi_szamol({ metrika: \"megterules_ido\", ora_koltseg_ft: 6000, perc_per_tranzakcio: 5, tranzakcio_per_ho: 1200, atvett_arany: 0.7, ai_koltseg_per_ho_ft: 40000, egyszeri_koltseg_ft: 2400000, fejlesztes_honap: 3, felfutas_honap: 4 })</code>"},{"c":"tool","t":"user: eszköz eredménye","h":"<code>{ ok: true, metrika: \"megterules_ido\", ertek: 11, egyseg: \"hónap a projekt indulásától\" }</code>"},{"c":"asst","t":"assistant: szöveg","h":"Megéri: a projekt indulásától a 11. hónapban megtérül. A legnagyobb bizonytalanság a 70 százalékos átvételi arány: ezt érdemes pilotban megmérni."}],"steps":[{"p":"erzekel","n":["te","kod"],"e":["te-kod"],"m":1,"code":[3],"t":"A kérdés megérkezik, két szám hiányzik","x":"A leírásból nem derül ki, a munka mekkora részét venné át az agent, és meddig tart a fejlesztés.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"erzekel","n":["kod","modell"],"e":["kod-modell"],"m":1,"code":[4,5],"t":"1. hívás: a kérdés és a két eszköz leírása","x":"A modell látja a két eszközt, és tudja, milyen számok kellenek hozzájuk. A prompt szabálya: hiányzó számot nem találhat ki, rá kell kérdeznie.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":2,"code":[6],"t":"A modell dönt: még nem számoltat, kérdez","x":"Eszköze már van, mégsem használja: előbb az adat kell. Egyszerre egy dologra kérdez.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"erzekel","n":["te","kod"],"e":["kod-te","te-kod"],"m":3,"code":[8,10],"t":"Válaszolsz: kb. a 70 százalékát","x":"A válaszod bekerül az üzenetek közé. A kód megjegyezte a beszélgetés azonosítóját, a következő hívás ide csatlakozik.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"ellenoriz","n":["kod","modell"],"e":["kod-modell"],"m":3,"code":[4,5],"t":"2. hívás: az előzménnyel együtt","x":"Három üzenet megy el. A modell látja, hogy az átvett arány megvan, de egy szám még mindig hiányzik.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":4,"code":[6],"t":"A modell újra kérdez","x":"Az egyszeri költségre nem kérdez rá, mert azt az eszköz számolja. A fejlesztés hosszát kéri. Addig kérdez, amíg minden szám meg nem lesz.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"erzekel","n":["te","kod"],"e":["kod-te","te-kod"],"m":5,"code":[8,10],"t":"Válaszolsz: 3 hónap","x":"Most már minden adat megvan a beszélgetésben, szétszórva öt üzenetben.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"ellenoriz","n":["kod","modell"],"e":["kod-modell"],"m":5,"code":[4,5],"t":"3. hívás: öt üzenet megy el","x":"A modell a teljes előzményből szedi össze a számokat: ötöt az első üzenetből, kettőt a válaszaidból.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":6,"code":[6],"t":"A modell dönt: előbb a CAPEX","x":"A 3 hónapból az első eszközzel számoltatja ki az egyszeri költséget.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor","stop":"A modell megállt, és eszközt kér"},{"p":"cselekszik","n":["kod","eszkoz"],"e":["kod-eszkoz"],"m":6,"code":[1],"t":"A CAPEX kalkulátor számol","x":"3 hónap × 800 000 Ft = 2 400 000 Ft.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"ellenoriz","n":["eszkoz","kod","modell"],"e":["eszkoz-kod","kod-modell"],"m":7,"code":[7],"t":"Az eredmény visszamegy, az agent loop újra hív","x":"Ezt a hívást már az Agent SDK indítja, nem te.","tool":"capex_szamol","toolAl":"eszköz: CAPEX kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":8,"code":[6],"t":"A modell dönt: most jöhet a ROI","x":"A 70 százalékból 0.7 lett, a CAPEX az első eszköz eredménye. Az átváltást és az összerakást a modell végzi, a számolást nem.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor","stop":"A modell megállt, és a második eszközt kéri"},{"p":"cselekszik","n":["kod","eszkoz"],"e":["kod-eszkoz"],"m":8,"code":[1],"t":"A ROI kalkulátor számol","x":"Determinisztikus hard ROI. Ha a modell egy számot null-ként küldene, a kalkulátor hibát adna vissza, megnevezné, mi hiányzik, és nem számolna.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor"},{"p":"ellenoriz","n":["eszkoz","kod","modell"],"e":["eszkoz-kod","kod-modell"],"m":9,"code":[7],"t":"Az eredmény visszamegy, újabb hívás","x":"A modell kilenc üzenetet lát.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor"},{"p":"tervez","n":["modell","kod"],"e":["modell-kod"],"m":10,"code":[6],"t":"A modell válaszol","x":"A számok a kalkulátorokból jönnek, az indoklás és a bizonytalanság megnevezése a modelltől.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor","stop":"A modell végzett a körével"},{"p":"","n":["kod","te"],"e":["kod-te"],"m":10,"code":[10,11],"t":"A válasz megérkezik, és kérdezhetsz tovább","x":"Például: „És ha csak az 50 százalékát veszi át?” Az agent emlékszik a többi számra, és újra számoltat. Ez a kész ROI-kalkulátor agent.","tool":"roi_szamol","toolAl":"eszköz: hard ROI kalkulátor","stop":"Összesen: 5 hívás a modellnek, 2 eszközfuttatás, 10 üzenet"}],"eszkozNev":"capex_szamol","eszkozAl":"eszköz: CAPEX kalkulátor"}];
+  var pi=0,si=0;
+  var $=function(id){return document.getElementById(id);};
+  var edges=['te-kod','kod-te','kod-modell','modell-kod','kod-eszkoz','eszkoz-kod'];
+  var tabs=$('tabs');
+  PH.forEach(function(p,idx){var b=document.createElement('button');b.className='tab';b.textContent=(p.id.length===1?p.id+'.':p.id.replace('2a','2/a').replace('2b','2/b').replace('2c','2/c'))+' fázis';b.addEventListener('click',function(){show(idx,0);});tabs.appendChild(b);});
+  function show(p,s){
+    pi=Math.max(0,Math.min(PH.length-1,p));
+    var ph=PH[pi];
+    si=Math.max(0,Math.min(ph.steps.length-1,s));
+    var st=ph.steps[si],prevM=si>0?ph.steps[si-1].m:0;
+    [].forEach.call(tabs.children,function(b,idx){b.classList.toggle('on',idx===pi);});
+    $('ph-title').textContent=ph.cim;
+    $('ph-uj').textContent='Új ebben a fázisban: '+ph.uj;
+    $('step-no').textContent=(si+1)+'. lépés a '+ph.steps.length+'-ból';
+    $('step-title').textContent=st.t;
+    $('step-text').textContent=st.x;
+    $('stop').textContent=st.stop||'';
+    $('code-label').textContent='A kód, ami éppen fut ('+ph.file+', egyszerűsítve)';
+    $('legend').textContent=ph.code.some(function(l){return l.uj;})?'Sárga sor: új ebben a fázisban':'';
+    [].forEach.call(document.querySelectorAll('.tool'),function(el){el.classList.toggle('hidden',!ph.eszkoz);});
+    $('tool-name').textContent=st.tool||ph.eszkozNev||'roi_szamol';$('tool-sub').textContent=st.toolAl||ph.eszkozAl||'eszköz: hard ROI kalkulátor';
+    [].forEach.call(document.querySelectorAll('.phase'),function(c){c.classList.toggle('on',c.getAttribute('data-p')===st.p);});
+    [].forEach.call(document.querySelectorAll('.node'),function(g){g.classList.toggle('on',st.n.indexOf(g.id.slice(2))>=0);});
+    edges.forEach(function(e){var on=st.e.indexOf(e)>=0;$('e-'+e).classList.toggle('on',on);$('l-'+e).classList.toggle('on',on);});
+    var codeEl=$('code');codeEl.innerHTML='';
+    ph.code.forEach(function(l,idx){var sp=document.createElement('span');sp.textContent=l.t||' ';sp.className=(l.uj?'uj ':'')+(st.code.indexOf(idx)>=0?'on':'');codeEl.appendChild(sp);});
+    var box=$('msgs');box.innerHTML='';
+    ph.msgs.slice(0,st.m).forEach(function(m,idx){
+      var d=document.createElement('div');
+      d.className='msg '+m.c+(idx>=prevM&&idx<st.m?' new':'');
+      d.innerHTML='<b>'+(idx+1)+'. '+m.t+'</b>'+m.h;
+      box.appendChild(d);
+    });
+    box.scrollTop=box.scrollHeight;
+    var total=0,done=0;PH.forEach(function(q,idx){if(idx<pi)done+=q.steps.length;total+=q.steps.length;});done+=si+1;
+    $('counter').textContent=done+' / '+total;
+    $('bar-fg').style.width=(done/total*100)+'%';
+    $('prev').disabled=pi===0&&si===0;$('next').disabled=pi===PH.length-1&&si===ph.steps.length-1;
+    if(history.replaceState){history.replaceState(null,'','#'+ph.id+'-'+(si+1));}
+  }
+  function next(){if(si<PH[pi].steps.length-1)show(pi,si+1);else if(pi<PH.length-1)show(pi+1,0);}
+  function prev(){if(si>0)show(pi,si-1);else if(pi>0)show(pi-1,PH[pi-1].steps.length-1);}
+  $('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  });
+  var h=(location.hash||'').slice(1).split('-');
+  var p0=0;PH.forEach(function(q,idx){if(q.id===h[0])p0=idx;});
+  var s0=parseInt(h[1],10);
+  show(p0,isNaN(s0)?0:s0-1);
+})();
+</script>
+</body></html>

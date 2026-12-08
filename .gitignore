@@ -1,0 +1,5 @@
+node_modules
+.env
+naplo
+# előadói jegyzet, helyi útvonalakkal
+SUGO.md
