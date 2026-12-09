@@ -36,8 +36,23 @@ test("hiányzó számnál a kalkulátor hibája jön vissza", () => {
   assert.throws(() => roiEszkoz({ metrika: "netto_haszon", ora_koltseg_ft: 6000 }), /Hiányzó adat/);
 });
 
-test("a riport szövege a text blokk, az üres thinking nem az", () => {
-  assert.equal(riportSzoveg([{ type: "thinking", text: "" }, { type: "text", text: "  Megéri.  " }]), "Megéri.");
-  assert.match(riportFigyelmeztetes({ stopReason: "max_tokens", szoveg: "" }) ?? "", /\[GUARDRAIL\]/);
-  assert.equal(riportFigyelmeztetes({ stopReason: "end_turn", szoveg: "Megéri." }), null);
+test("a riport szövege csak a text blokk, az üres thinking nem az", () => {
+  const szoveg = riportSzoveg([
+    { type: "thinking", text: "" },
+    { type: "text", text: "  Megéri.  " },
+    { type: "text", text: "   " },
+  ]);
+  assert.equal(szoveg, "Megéri.");
+  assert.equal(riportSzoveg([{ type: "thinking" }]), "");
+});
+
+test("üres vagy levágott riportra figyelmeztetés jár, kész szövegre nem", () => {
+  const ures = riportFigyelmeztetes({ stopReason: "max_tokens", szoveg: "" });
+  const levagva = riportFigyelmeztetes({ stopReason: "max_tokens", szoveg: "Megéri." });
+  const nincsSzoveg = riportFigyelmeztetes({ stopReason: "end_turn", szoveg: "  " });
+  const kesz = riportFigyelmeztetes({ stopReason: "end_turn", szoveg: "Megéri." });
+  assert.match(ures ?? "", /\[GUARDRAIL\].*max_tokens/);
+  assert.match(levagva ?? "", /\[GUARDRAIL\].*hiányos/);
+  assert.match(nincsSzoveg ?? "", /\[GUARDRAIL\].*nem adott szöveget/);
+  assert.equal(kesz, null);
 });

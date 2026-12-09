@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { kellRiport, riportCsomag, riportFigyelmeztetes, riportSzoveg, type EszkozEsemeny } from "./riport.ts";
+import { kellRiport, riportCsomag, type EszkozEsemeny } from "./riport.ts";
 
 const capexHiba: EszkozEsemeny = {
   nev: "capex_szamol",
@@ -37,25 +37,4 @@ test("a riportcsomag a nyers eseményeket viszi tovább, új szám nélkül", ()
     ],
   });
   assert.equal(JSON.stringify(csomag).includes("380000"), false);
-});
-
-test("a riport szövege csak a text blokk, az üres thinking nem az", () => {
-  const szoveg = riportSzoveg([
-    { type: "thinking", text: "" },
-    { type: "text", text: "  Megéri.  " },
-    { type: "text", text: "   " },
-  ]);
-  assert.equal(szoveg, "Megéri.");
-  assert.equal(riportSzoveg([{ type: "thinking" }]), "");
-});
-
-test("üres vagy levágott riportra figyelmeztetés jár, kész szövegre nem", () => {
-  const ures = riportFigyelmeztetes({ stopReason: "max_tokens", szoveg: "" });
-  const levagva = riportFigyelmeztetes({ stopReason: "max_tokens", szoveg: "Megéri." });
-  const nincsSzoveg = riportFigyelmeztetes({ stopReason: "end_turn", szoveg: "  " });
-  const kesz = riportFigyelmeztetes({ stopReason: "end_turn", szoveg: "Megéri." });
-  assert.match(ures ?? "", /\[GUARDRAIL\].*max_tokens/);
-  assert.match(levagva ?? "", /\[GUARDRAIL\].*hiányos/);
-  assert.match(nincsSzoveg ?? "", /\[GUARDRAIL\].*nem adott szöveget/);
-  assert.equal(kesz, null);
 });

@@ -3,3 +3,5 @@ node_modules
 naplo
 # előadói jegyzet, helyi útvonalakkal
 SUGO.md
+# a Playwright MCP képernyőképei
+.playwright-mcp/

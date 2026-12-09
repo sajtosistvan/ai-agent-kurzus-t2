@@ -9,6 +9,14 @@ import { roiSzamol, type Metrika, type RoiBemenet } from "./roi-kalkulator.ts";
 // GUARDRAIL: ennél hosszabb fejlesztést a kód elutasít, még a kalkulátor előtt.
 export const MAX_FEJLESZTES_HONAP: number = 24;
 
+function fejlesztesGuardrail(honap: number | null): void {
+  if (honap !== null && honap > MAX_FEJLESZTES_HONAP) {
+    throw new Error(
+      `GUARDRAIL: a fejlesztés legfeljebb ${MAX_FEJLESZTES_HONAP} hónap lehet, ${honap} hónap jött. Nem számoltam.`,
+    );
+  }
+}
+
 function objektum(bemenet: unknown): Record<string, unknown> {
   if (bemenet && typeof bemenet === "object" && !Array.isArray(bemenet)) {
     return bemenet as Record<string, unknown>;
@@ -43,11 +51,7 @@ export const capexEszkozLeiras: Anthropic.Tool = {
 export function capexEszkoz(bemenet: unknown): string {
   const obj: Record<string, unknown> = objektum(bemenet);
   const honap: number | null = szamVagyNull(obj, "fejlesztes_honap");
-  if (honap !== null && honap > MAX_FEJLESZTES_HONAP) {
-    throw new Error(
-      `GUARDRAIL: a fejlesztés legfeljebb ${MAX_FEJLESZTES_HONAP} hónap lehet, ${honap} hónap jött. Nem számoltam.`,
-    );
-  }
+  fejlesztesGuardrail(honap);
   const eredmeny = capexSzamol(honap);
   if (!eredmeny.ok) throw new Error(eredmeny.hiba);
   return JSON.stringify(eredmeny);
@@ -96,11 +100,7 @@ export function roiEszkoz(bemenet: unknown): string {
     throw new Error(`GUARDRAIL: az atvett_arany 0 és 1 között legyen (70 százalék = 0.7), ${arany} jött. Nem számoltam.`);
   }
   const honap: number | null = szamVagyNull(obj, "fejlesztes_honap");
-  if (honap !== null && honap > MAX_FEJLESZTES_HONAP) {
-    throw new Error(
-      `GUARDRAIL: a fejlesztés legfeljebb ${MAX_FEJLESZTES_HONAP} hónap lehet, ${honap} hónap jött. Nem számoltam.`,
-    );
-  }
+  fejlesztesGuardrail(honap);
   const be: RoiBemenet = {
     metrika: obj.metrika as Metrika,
     ora_koltseg_ft: szamVagyNull(obj, "ora_koltseg_ft"),
@@ -117,8 +117,10 @@ export function roiEszkoz(bemenet: unknown): string {
   return JSON.stringify(eredmeny);
 }
 
+// A riport-hívás válaszának feldolgozása. Az 5. szint és a fazis-4-agent-loop/riport.ts is innen veszi.
 export type SzovegBlokk = { type: string; text?: string };
 
+// Csak a text blokkok. A thinking blokk (üres szöveggel is) nem összefoglaló.
 export function riportSzoveg(blokkok: readonly SzovegBlokk[]): string {
   return blokkok
     .filter((b) => b.type === "text" && typeof b.text === "string")
@@ -127,6 +129,7 @@ export function riportSzoveg(blokkok: readonly SzovegBlokk[]): string {
     .join("\n\n");
 }
 
+// Üres vagy max_tokens miatt félbeszakadt riport: a ciklus ezt írja ki, és a hívás ettől még lefutott.
 export function riportFigyelmeztetes(be: { stopReason: string | null; szoveg: string }): string | null {
   const ures: boolean = be.szoveg.trim() === "";
   const levagva: boolean = be.stopReason === "max_tokens";

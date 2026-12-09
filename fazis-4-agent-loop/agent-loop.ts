@@ -10,7 +10,7 @@
 // Kulcs: ANTHROPIC_API_KEY a környezetből (.env). A Claude Code belépés ehhez a fájlhoz nem elég.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { jsonlNaplo } from "../jsonl-naplo.ts";
 import { beker } from "../terminal.ts";
 import { IDOKORLAT_MS, KOLTSEGKERET_FT, MAX_KOR, MODELL, hivasKoltsegFt, peldakerdes } from "./adatok.ts";
 import { eszkozFuttat, eszkozok } from "./eszkozok.ts";
@@ -46,13 +46,9 @@ Ha a roi_szamol sikeres eredményt adott, egyetlen rövid mondatban jelezd, hogy
 let kerdes = process.argv[2] ?? peldakerdes;
 
 // ===== NAPLÓ: minden lépés egy sor JSON (JSONL). A naplo/ mappa a .gitignore-ban van. =====
-mkdirSync("naplo", { recursive: true });
-const futasId = new Date().toISOString().replace(/[:.]/g, "-");
-const naploUt = `naplo/${futasId}_fazis-4.jsonl`;
-function naploz(esemeny: Record<string, unknown>) {
-  appendFileSync(naploUt, JSON.stringify({ futas: futasId, ido: new Date().toISOString(), ...esemeny }) + "\n");
-}
-console.log(`\n[NAPLÓ] ${naploUt}`);
+const naplo = jsonlNaplo("fazis-4");
+const naploz = naplo.ir;
+console.log(`\n[NAPLÓ] ${naplo.ut}`);
 
 // ===== AZ ÁLLAPOT: a kalkulátor teljes előzménye. A modell nem emlékszik, minden körben ezt kapja meg újra. =====
 const uzenetek: Anthropic.MessageParam[] = [];
@@ -197,5 +193,5 @@ while (true) {
   if (kerdes === "") break;
 }
 
-console.log(`\n[KÉSZ] ${felhasznaloKor} felhasználói kör volt. Napló: ${naploUt}`);
+console.log(`\n[KÉSZ] ${felhasznaloKor} felhasználói kör volt. Napló: ${naplo.ut}`);
 process.exit(0);

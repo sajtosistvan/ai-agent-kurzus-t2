@@ -35,11 +35,19 @@ Típusok: `pnpm typecheck`. Tesztek: `pnpm test`.
 
 A szint fájl felülről lefelé fut. A kimenet számozott lépésekre van bontva (`=== 1. PROMPT ===`, `=== 2. HÍVÁS ===`, eszköz, válasz). Az 5. szinten a belső ciklus sorai be vannak húzva.
 
+## Közös fájlok
+
+- `capex-kalkulator.ts`: a legegyszerűbb eszköz. A fejlesztés hosszát megszorozza a kódba égetett havi fejlesztési költséggel (800 000 Ft).
+- `roi-kalkulator.ts`: a determinisztikus hard ROI kalkulátor. Sima függvény, hiányzó számnál nem találgat.
+- `kalkulator-eszkozok.ts`: az eszköz határa a szintekhez: a két eszközleírás, a bemenet ellenőrzése, a guardrail és a riport szövegének kiszedése.
+- `jsonl-naplo.ts`: lépésenként egy JSON sor a `naplo/` mappába (3., 4., 5. szint és a 4. fázis).
+- `naplo.ts`: a korábbi fázisok naplója, futásonként egy JSON fájl a teljes kéréssel és válasszal.
+- `terminal.ts`: egy sor beolvasása a terminálból.
+- `szemleltetes.html`: az öt fázis lépésről lépésre, ábrán. Böngészőben nyílik, nyilakkal lapozható.
+
 ## Korábbi fázisok
 
-A `fazis-1` … `fazis-3` fájlok megmaradtak, az Agent SDK-s változatról. Indítás: `pnpm fazis1` … `pnpm fazis3`. A `fazis-4-agent-loop/` mappa a kiírt ciklus, a `.claude/` subagentek, az ADR-ek és a pre-commit figyelmeztetés. Hook: `sh fazis-4-agent-loop/hookok/telepit.sh`.
-
-Szemléltető appok a 2. órához. A fázisfájlok felülről lefelé olvashatók, és a terminálba kiírják, ki mit csinál éppen (`[TE]`, `[AGENT LOOP]`, `[MODELL]`, `[ESZKÖZ]`).
+Az Agent SDK `query()` ciklusára épülő korábbi változat, összehasonlításnak. A fázisfájlok felülről lefelé olvashatók, és a terminálba kiírják, ki mit csinál éppen (`[TE]`, `[AGENT LOOP]`, `[MODELL]`, `[ESZKÖZ]`). Az `ÚJ:` megjegyzés jelöli, mi változott az előzőhöz képest.
 
 | Fázis | Fájl | Mit mutat | Indítás |
 |---|---|---|---|
@@ -49,17 +57,9 @@ Szemléltető appok a 2. órához. A fázisfájlok felülről lefelé olvasható
 | 2/c | `fazis-2c-teljes-roi.ts` | két eszköz egymás után: CAPEX, majd a teljes hard ROI | `pnpm fazis2c` |
 | 3. | `fazis-3-roi-agent.ts` | hiányzó számnál visszakérdez, utána számoltat | `pnpm fazis3` |
 
-A fázisfájlokban az `ÚJ:` megjegyzés jelöli, mi változott az előzőhöz képest.
+A több körös fázisokban (2/a és 3.) üres sorral lépsz ki. Saját kérdés: `pnpm fazis3 "Ide írd a folyamat leírását"`
 
-A következő óra anyaga a [`fazis-4-agent-loop/`](fazis-4-agent-loop/README.md) mappában van: a ciklus ki van írva, a számolás és a szöveges összefoglaló két külön hívás. Indítás: `pnpm fazis4`.
-
-Közös fájlok:
-
-- `capex-kalkulator.ts`: a legegyszerűbb eszköz. A fejlesztés hosszát megszorozza a kódba égetett havi fejlesztési költséggel (800 000 Ft).
-- `roi-kalkulator.ts`: a determinisztikus hard ROI kalkulátor. Sima függvény, hiányzó számnál nem találgat. Tesztje: `pnpm test`.
-- `naplo.ts`: részletes napló minden LLM hívásról, JSON fájlba, a `naplo/` mappába. Futásonként egy fájl készül.
-- `terminal.ts`: egy sor beolvasása a terminálból.
-- `szemleltetes.html`: az öt fázis lépésről lépésre, ábrán. Böngészőben nyílik, nyilakkal lapozható.
+A [`fazis-4-agent-loop/`](fazis-4-agent-loop/README.md) mappa a következő óra anyaga: a ciklus ki van írva, a számolás és a szöveges összefoglaló két külön hívás, mellette a `.claude/` subagentek, az ADR-ek és a pre-commit figyelmeztetés. Indítás: `pnpm fazis4`, a hook telepítése: `sh fazis-4-agent-loop/hookok/telepit.sh`.
 
 ## A ROI kalkulátor kapcsolója
 
@@ -71,5 +71,3 @@ A `roi_szamol` eszköz bemenete két részből áll:
 A kalkulátor három lépésben számol: AS IS (mennyibe kerül ma), TO BE (mennyibe kerül az agenttel), és időben, hónapról hónapra (előbb a fejlesztés, utána a hatás fokozatos felfutása). Az órai példán a megtérülés így a 11. hónapra esik, ahogy a break-even dián.
 
 Egy hívás egy mutatót ad vissza a levezetéssel együtt. Ha a válaszhoz több mutató kell, az agent többször hívja az eszközt.
-
-A több körös fázisokban (2/a és 3.) üres sorral lépsz ki. Saját kérdés: `pnpm fazis3 "Ide írd a folyamat leírását"`
