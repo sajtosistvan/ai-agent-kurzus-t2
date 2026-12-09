@@ -21,6 +21,18 @@
     "fazis2c": "node --env-file-if-exists=.env fazis-2c-teljes-roi.ts",
     "fazis3": "node --env-file-if-exists=.env fazis-3-roi-agent.ts",
     "fazis4": "node --env-file-if-exists=.env fazis-4-agent-loop/agent-loop.ts",
+    "szint1": "node --env-file-if-exists=.env 1-kerdes-valasz.ts",
+    "szint2": "node --env-file-if-exists=.env 2-egy-eszkoz.ts",
+    "szint3": "node --env-file-if-exists=.env 3-agent-loop.ts",
+    "szint4": "node --env-file-if-exists=.env 4-beszelgetes.ts",
+    "szint5": "node --env-file-if-exists=.env 5-alagent-riport.ts",
+    "szint1:monolog": "node --env-file-if-exists=.env 1-kerdes-valasz-monolog.ts",
+    "szint2:monolog": "node --env-file-if-exists=.env 2-egy-eszkoz-monolog.ts",
+    "szint3:monolog": "node --env-file-if-exists=.env 3-agent-loop-monolog.ts",
+    "szint4:monolog": "node --env-file-if-exists=.env 4-beszelgetes-monolog.ts",
+    "szint5:monolog": "node --env-file-if-exists=.env 5-alagent-riport-monolog.ts",
+    "typecheck": "tsc --noEmit",
+    "ellenoriz": "tsc --noEmit",
     "test": "node --test"
   }
 }

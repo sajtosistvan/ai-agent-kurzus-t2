@@ -1,6 +1,45 @@
-# ROI-kalkulátor agent öt fázisban
+# ROI-kalkulátor agent, öt szinten
 
-Szemléltető appok a 2. órához. Öt rövid fájl, mindegyik az előzőre épül, felülről lefelé olvasható, és a terminálba kiírja, ki mit csinál éppen (`[TE]`, `[AGENT LOOP]`, `[MODELL]`, `[ESZKÖZ]`).
+Parancssori ROI-agent, öt szinten. Minden szint egy önálló fájl, felülről lefelé olvasható. Nincs benne osztály vagy keretrendszer: az Anthropic SDK és sima függvények. A számolás a `capex-kalkulator.ts` és a `roi-kalkulator.ts` fájlban van, az eszköz határa a `kalkulator-eszkozok.ts`-ben.
+
+| Fájl | Mit mutat | Indítás |
+|---|---|---|
+| `1-kerdes-valasz.ts` | Egy sima modellhívás. Kalkulátor nélkül a modell bevallja, hogy nem tud számolni. | `pnpm szint1` |
+| `2-egy-eszkoz.ts` | Egy eszköz (`capex_szamol`), kézzel lefuttatva: a modell kér, mi futtatjuk, visszaküldjük. Két hívás, ciklus nélkül. | `pnpm szint2` |
+| `3-agent-loop.ts` | Az agent loop: `capex_szamol`, aztán `roi_szamol`. `MAX_KOR`, `is_error`, JSONL napló. | `pnpm szint3` |
+| `4-beszelgetes.ts` | Interaktív beszélgetés memóriával, visszakérdezéssel és guardraillel (legfeljebb 24 hónap, átvett arány 0 és 1 között). | `pnpm szint4` |
+| `5-alagent-riport.ts` | Agent mint eszköz: a fő agent meghívja a kalkulátor-agentet, majd a riport-agentet. | `pnpm szint5` |
+
+A belső monológ változatok ugyanazt futtatják, és a thinking blokkot szürkén, `💭 belső monológ` címkével kiírják. A Haiku 5.5 összefoglalót ad, nyers gondolatmenetet nem. A sima szinteken a gondolkodás ki van kapcsolva, hogy a `max_tokens` keret a válaszé legyen.
+
+| Fájl | Indítás |
+|---|---|
+| `1-kerdes-valasz-monolog.ts` | `pnpm szint1:monolog` |
+| `2-egy-eszkoz-monolog.ts` | `pnpm szint2:monolog` |
+| `3-agent-loop-monolog.ts` | `pnpm szint3:monolog` |
+| `4-beszelgetes-monolog.ts` | `pnpm szint4:monolog` |
+| `5-alagent-riport-monolog.ts` | `pnpm szint5:monolog` |
+
+## Indulás
+
+1. Node 22.18 vagy újabb és pnpm kell.
+2. `pnpm install`
+3. Másold le a `.env.example` fájlt `.env` néven, és írd be az `ANTHROPIC_API_KEY` kulcsot. A `.env` nem kerül gitbe.
+4. `pnpm szint1`
+
+Saját kérdés: `pnpm szint3 -- "Ide írd a folyamat leírását"`. A 4. szinten üres sorral vagy a `vége` szóval lépsz ki.
+
+Típusok: `pnpm typecheck`. Tesztek: `pnpm test`.
+
+## Hogyan olvasd
+
+A szint fájl felülről lefelé fut. A kimenet számozott lépésekre van bontva (`=== 1. PROMPT ===`, `=== 2. HÍVÁS ===`, eszköz, válasz). Az 5. szinten a belső ciklus sorai be vannak húzva.
+
+## Korábbi fázisok
+
+A `fazis-1` … `fazis-3` fájlok megmaradtak, az Agent SDK-s változatról. Indítás: `pnpm fazis1` … `pnpm fazis3`. A `fazis-4-agent-loop/` mappa a kiírt ciklus, a `.claude/` subagentek, az ADR-ek és a pre-commit figyelmeztetés. Hook: `sh fazis-4-agent-loop/hookok/telepit.sh`.
+
+Szemléltető appok a 2. órához. A fázisfájlok felülről lefelé olvashatók, és a terminálba kiírják, ki mit csinál éppen (`[TE]`, `[AGENT LOOP]`, `[MODELL]`, `[ESZKÖZ]`).
 
 | Fázis | Fájl | Mit mutat | Indítás |
 |---|---|---|---|
@@ -33,21 +72,4 @@ A kalkulátor három lépésben számol: AS IS (mennyibe kerül ma), TO BE (menn
 
 Egy hívás egy mutatót ad vissza a levezetéssel együtt. Ha a válaszhoz több mutató kell, az agent többször hívja az eszközt.
 
-## Indulás
-
-1. Node 22.18 vagy újabb és pnpm kell.
-2. `pnpm install`
-3. Ha be vagy lépve a Claude Code-ba, kész vagy: az appok azzal a belépéssel futnak. API-kulccsal is mennek: másold le a `.env.example` fájlt `.env` néven, és írd be a kulcsot.
-4. `pnpm fazis1`
-
 A több körös fázisokban (2/a és 3.) üres sorral lépsz ki. Saját kérdés: `pnpm fazis3 "Ide írd a folyamat leírását"`
-
-## Mit érdemes kipróbálni
-
-- 2/a: adj meg mindent az első kérdésben, és nézd meg, hogy így nem kérdez vissza.
-- 2/b: írd át a `HAVI_FEJLESZTESI_KOLTSEG_FT` értékét a `capex-kalkulator.ts` fájlban, és futtasd újra.
-- 2/c: figyeld meg, hogy az első eszköz eredménye a második bemenete lesz, és melyik metrikát választja a modell.
-- 3.: a válasz után kérdezz tovább: „És ha csak az 50 százalékát veszi át?” vagy „Mennyit hoz ez havonta?” A második kérdésnél a kapcsoló átáll.
-- Írj át egy képletet a `roi-kalkulator.ts` fájlban, és futtasd a `pnpm test` parancsot.
-
-Ez szemléltető kód: nincs benne hibakezelés és naplózás fájlba. Ezek a későbbi órákon jönnek.
