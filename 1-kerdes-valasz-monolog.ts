@@ -18,7 +18,7 @@ function belsoMonologKiir(tartalom: Anthropic.ContentBlock[]): void {
   for (const blokk of tartalom) {
     if (blokk.type === "thinking") {
       voltBlokk = true;
-      console.log(`${SZURKE}💭 belső monológ (összefoglaló):${SZIN_VEGE}`);
+      console.log(`${SZURKE}💭 belső monológ (magyarul):${SZIN_VEGE}`);
       const szoveg: string = blokk.thinking.trim();
       if (szoveg === "") console.log(`${SZURKE}   (a modell gondolkodott, de a szövegét nem adta vissza)${SZIN_VEGE}`);
       else for (const sor of szoveg.split("\n")) console.log(`${SZURKE}   ${sor}${SZIN_VEGE}`);
@@ -33,7 +33,8 @@ function belsoMonologKiir(tartalom: Anthropic.ContentBlock[]): void {
 }
 
 const MODELL: string = process.env.MODELL || "claude-haiku-5-5";
-const rendszerPrompt: string = `ROI-tanácsadó vagy egy AI-bevezetési csapatban.
+const rendszerPrompt: string = `A gondolkodásod nyelve magyar: a thinking összefoglaló magyar mondatokból áll, angol mondat nélkül.
+ROI-tanácsadó vagy egy AI-bevezetési csapatban.
 Nincs kalkulátorod. Megtérülést, forintot és hónapszámot ne találj ki.
 Ha a kérdés számolást kér, mondd meg őszintén, hogy számolni nem tudsz, és sorold fel, milyen számok kellenének.
 Magyarul, tömören válaszolj, legfeljebb 6 sorban.`;

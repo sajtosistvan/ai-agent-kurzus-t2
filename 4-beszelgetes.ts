@@ -13,9 +13,9 @@
 // Olvasd felülről lefelé. Indítás:  pnpm szint4
 
 import Anthropic from "@anthropic-ai/sdk";
-import { createInterface } from "node:readline/promises";
 import { capexEszkoz, capexEszkozLeiras, roiEszkoz, roiEszkozLeiras } from "./kalkulator-eszkozok.ts";
 import { jsonlNaplo } from "./jsonl-naplo.ts";
+import { kilepes, sorBeolvas } from "./sor-beolvas.ts";
 
 const MODELL: string = process.env.MODELL || "claude-haiku-5-5";
 const GONDOLKODAS = { type: "disabled" } as const;
@@ -34,13 +34,13 @@ if (!process.env.ANTHROPIC_API_KEY) {
   console.log("fejlesztés 3 hónap, felfutás 4 hónap. Megéri?");
   console.log("(Az átvett arány szándékosan hiányzik: a modell visszakérdez.)");
   console.log('A guardrailhez írd: "és ha a fejlesztés 40 hónap?"');
-  console.log('Kilépés: üres sor vagy "vége"');
+  console.log('Kilépés: üres sor, "vége", "exit" vagy Ctrl+D');
   console.log("\nNincs API-kulcs. Másold le a .env.example fájlt .env néven, és írd be a kulcsodat.");
   process.exit(1);
 }
 
 const kliens: Anthropic = new Anthropic();
-const terminal = createInterface({ input: process.stdin, output: process.stdout });
+const beolvas = sorBeolvas(process.stdin, process.stdout, "TE: ");
 const MAX_KOR: number = 8;
 const naplo = jsonlNaplo("szint-4");
 const uzenetek: Anthropic.MessageParam[] = [];
@@ -102,15 +102,17 @@ async function kerdesFeldolgoz(kerdes: string): Promise<string> {
 console.log("\nROI-tanácsadó. Kérdezz, például:");
 console.log("Havonta 1200 számla, egy számla 5 perc, óraköltség 6000 Ft, AI havi 40 000 Ft,");
 console.log("fejlesztés 3 hónap, felfutás 4 hónap. Megéri?");
-console.log('Kilépés: üres sor vagy "vége". Napló:', naplo.ut, "\n");
+console.log('Kilépés: üres sor, "vége", "exit" vagy Ctrl+D. Napló:', naplo.ut, "\n");
 
 while (true) {
-  const kerdes: string = (await terminal.question("TE: ")).trim();
-  if (kerdes === "" || kerdes.toLowerCase() === "vége") break;
+  const sor: string | null = await beolvas.kovetkezo();
+  if (sor === null) break;
+  const kerdes: string = sor.trim();
+  if (kilepes(kerdes)) break;
   const valasz: string = await kerdesFeldolgoz(kerdes);
   console.log("\nASSZISZTENS: " + valasz);
   console.log(`(memória: ${uzenetek.length} üzenet)\n`);
 }
 
-terminal.close();
+beolvas.zar();
 console.log("Viszlát!");
