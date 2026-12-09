@@ -27,7 +27,7 @@ function belsoMonologKiir(tartalom: Anthropic.ContentBlock[], behuzas: string): 
   for (const blokk of tartalom) {
     if (blokk.type === "thinking") {
       voltBlokk = true;
-      console.log(`${behuzas}${SZURKE}💭 belső monológ (összefoglaló):${SZIN_VEGE}`);
+      console.log(`${behuzas}${SZURKE}💭 belső monológ (magyarul):${SZIN_VEGE}`);
       const szoveg: string = blokk.thinking.trim();
       if (szoveg === "") console.log(`${behuzas}${SZURKE}   (a szövegét nem adta vissza)${SZIN_VEGE}`);
       else for (const sor of szoveg.split("\n")) console.log(`${behuzas}${SZURKE}   ${sor}${SZIN_VEGE}`);
@@ -59,7 +59,8 @@ const kliens: Anthropic = new Anthropic();
 const naplo = jsonlNaplo("szint-5-monolog");
 
 const kalkulatorEszkozok: Anthropic.Tool[] = [capexEszkozLeiras, roiEszkozLeiras];
-const kalkulatorPrompt: string = `Hard-ROI kalkulátor agent vagy. Fejben ne számolj, szöveget ne fogalmazz.
+const kalkulatorPrompt: string = `A gondolkodásod nyelve magyar: a thinking összefoglaló magyar mondatokból áll, angol mondat nélkül.
+Hard-ROI kalkulátor agent vagy. Fejben ne számolj, szöveget ne fogalmazz.
 1. capex_szamol a fejlesztés hónapjaiból.
 2. roi_szamol, az egyszeri_koltseg_ft mezőbe a capex_ft kerül. Mutató: megterules_ido, hacsak a kérdés mást nem kér.
 Ha egy szám hiányzik, egy mondatban írd meg, mi hiányzik, és ne hívj eszközt.
@@ -110,7 +111,8 @@ async function kalkulatorAgent(kerdes: string): Promise<string> {
   return `A kalkulátor-agent ${KALKULATOR_MAX_KOR} kör alatt nem végzett.`;
 }
 
-const riportPrompt: string = `Befektetési összefoglalót írsz. Magyarul, legfeljebb 6 sorban.
+const riportPrompt: string = `A gondolkodásod nyelve magyar: a thinking összefoglaló magyar mondatokból áll, angol mondat nélkül.
+Befektetési összefoglalót írsz. Magyarul, legfeljebb 6 sorban.
 A felhasználói üzenet a kalkulátor nyers JSON-ja. Fejben ne számolj.
 Csak olyan számot írj le, ami a JSON-ban szerepel.
 A végén: megéri-e, mikor térül meg, és mi a legnagyobb bizonytalanság.`;
@@ -156,7 +158,8 @@ const foEszkozok: Anthropic.Tool[] = [
   },
 ];
 
-const foPrompt: string = `Befektetés-tanácsadó vagy. Te nem számolsz, és az összefoglalót sem te írod.
+const foPrompt: string = `A gondolkodásod nyelve magyar: a thinking összefoglaló magyar mondatokból áll, angol mondat nélkül.
+Befektetés-tanácsadó vagy. Te nem számolsz, és az összefoglalót sem te írod.
 1. Hívd a kalkulator_agent eszközt a felhasználó kérdésével.
 2. A kapott JSON-t változtatás nélkül add a riport_agentnek.
 3. A riport szövegét add vissza a felhasználónak.

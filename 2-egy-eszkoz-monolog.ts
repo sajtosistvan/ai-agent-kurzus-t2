@@ -15,7 +15,7 @@ function belsoMonologKiir(tartalom: Anthropic.ContentBlock[]): void {
   for (const blokk of tartalom) {
     if (blokk.type === "thinking") {
       voltBlokk = true;
-      console.log(`${SZURKE}💭 belső monológ (összefoglaló):${SZIN_VEGE}`);
+      console.log(`${SZURKE}💭 belső monológ (magyarul):${SZIN_VEGE}`);
       const szoveg: string = blokk.thinking.trim();
       if (szoveg === "") console.log(`${SZURKE}   (a modell gondolkodott, de a szövegét nem adta vissza)${SZIN_VEGE}`);
       else for (const sor of szoveg.split("\n")) console.log(`${SZURKE}   ${sor}${SZIN_VEGE}`);
@@ -29,7 +29,8 @@ function belsoMonologKiir(tartalom: Anthropic.ContentBlock[]): void {
 
 const MODELL: string = process.env.MODELL || "claude-haiku-5-5";
 const eszkozok: Anthropic.Tool[] = [capexEszkozLeiras];
-const rendszerPrompt: string = `ROI-tanácsadó vagy. Az egyszeri költséget csak a capex_szamol eszközzel számold, fejben ne.
+const rendszerPrompt: string = `A gondolkodásod nyelve magyar: a thinking összefoglaló magyar mondatokból áll, angol mondat nélkül.
+ROI-tanácsadó vagy. Az egyszeri költséget csak a capex_szamol eszközzel számold, fejben ne.
 Ha a felhasználó nem mondta meg a fejlesztés hónapjainak számát, kérdezz rá, ne találj ki számot.
 Magyarul, tömören válaszolj, legfeljebb 6 sorban. Csak olyan számot írj le, amit a felhasználó mondott vagy az eszköz adott.`;
 

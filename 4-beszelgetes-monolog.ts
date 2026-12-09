@@ -5,9 +5,9 @@
 // Kilépés: üres sor vagy "vége"
 
 import Anthropic from "@anthropic-ai/sdk";
-import { createInterface } from "node:readline/promises";
 import { capexEszkoz, capexEszkozLeiras, roiEszkoz, roiEszkozLeiras } from "./kalkulator-eszkozok.ts";
 import { jsonlNaplo } from "./jsonl-naplo.ts";
+import { kilepes, sorBeolvas } from "./sor-beolvas.ts";
 
 const SZURKE: string = "\x1b[90m";
 const SZIN_VEGE: string = "\x1b[0m";
@@ -18,7 +18,7 @@ function belsoMonologKiir(tartalom: Anthropic.ContentBlock[]): void {
   for (const blokk of tartalom) {
     if (blokk.type === "thinking") {
       voltBlokk = true;
-      console.log(`${SZURKE}💭 belső monológ (összefoglaló):${SZIN_VEGE}`);
+      console.log(`${SZURKE}💭 belső monológ (magyarul):${SZIN_VEGE}`);
       const szoveg: string = blokk.thinking.trim();
       if (szoveg === "") console.log(`${SZURKE}   (a modell gondolkodott, de a szövegét nem adta vissza)${SZIN_VEGE}`);
       else for (const sor of szoveg.split("\n")) console.log(`${SZURKE}   ${sor}${SZIN_VEGE}`);
@@ -32,7 +32,8 @@ function belsoMonologKiir(tartalom: Anthropic.ContentBlock[]): void {
 
 const MODELL: string = process.env.MODELL || "claude-haiku-5-5";
 const eszkozok: Anthropic.Tool[] = [capexEszkozLeiras, roiEszkozLeiras];
-const rendszerPrompt: string = `ROI-tanácsadó vagy. Fejben ne számolj.
+const rendszerPrompt: string = `A gondolkodásod nyelve magyar: a thinking összefoglaló magyar mondatokból áll, angol mondat nélkül.
+ROI-tanácsadó vagy. Fejben ne számolj.
 Először a capex_szamol, utána a roi_szamol. Az egyszeri költség a capex_ft mezőből jön.
 Ha egy szám hiányzik, egyszerre egy dologra kérdezz rá, és addig ne hívj eszközt.
 Százalékot válts 0 és 1 közötti számra (70 százalék = 0.7).
@@ -41,13 +42,13 @@ Magyarul, tömören válaszolj, legfeljebb 8 sorban.`;
 
 if (!process.env.ANTHROPIC_API_KEY) {
   console.log("\nROI-tanácsadó, belső monológgal.");
-  console.log('Kilépés: üres sor vagy "vége"');
+  console.log('Kilépés: üres sor, "vége", "exit" vagy Ctrl+D');
   console.log("\nNincs API-kulcs. Másold le a .env.example fájlt .env néven, és írd be a kulcsodat.");
   process.exit(1);
 }
 
 const kliens: Anthropic = new Anthropic();
-const terminal = createInterface({ input: process.stdin, output: process.stdout });
+const beolvas = sorBeolvas(process.stdin, process.stdout, "TE: ");
 const MAX_KOR: number = 8;
 const naplo = jsonlNaplo("szint-4-monolog");
 const uzenetek: Anthropic.MessageParam[] = [];
@@ -101,15 +102,17 @@ async function kerdesFeldolgoz(kerdes: string): Promise<string> {
 }
 
 console.log("\nROI-tanácsadó, belső monológgal. Napló:", naplo.ut);
-console.log('Kilépés: üres sor vagy "vége"\n');
+console.log('Kilépés: üres sor, "vége", "exit" vagy Ctrl+D\n');
 
 while (true) {
-  const kerdes: string = (await terminal.question("TE: ")).trim();
-  if (kerdes === "" || kerdes.toLowerCase() === "vége") break;
+  const sor: string | null = await beolvas.kovetkezo();
+  if (sor === null) break;
+  const kerdes: string = sor.trim();
+  if (kilepes(kerdes)) break;
   const valasz: string = await kerdesFeldolgoz(kerdes);
   console.log("\nASSZISZTENS: " + valasz);
   console.log(`(memória: ${uzenetek.length} üzenet)\n`);
 }
 
-terminal.close();
+beolvas.zar();
 console.log("Viszlát!");
