@@ -1,0 +1,5 @@
+#!/bin/sh
+# Nagy staged diffnél WARNING: lehet, hogy ADR kell. A commitot nem állítja meg.
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+node "$ROOT/fazis-4-allianz-loop/hookok/adr-figyelmeztetes.ts" || true
+exit 0
