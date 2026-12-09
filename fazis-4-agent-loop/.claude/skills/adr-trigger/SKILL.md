@@ -14,11 +14,11 @@ Ne szólj, ha a változás elírás, átnevezés, komment, formázás vagy egy m
 1. Fogalmazd meg egy mondatban a döntést, a kontextust és a következményt, abból, ami a beszélgetésben elhangzott.
 2. Az ADR fájlt ne te írd meg, és az `INDEX.md`-t ne te szerkeszd.
 3. Bízd az `adr-iro` subagentre. Add át neki a címet, a kontextust, a döntést, a következményeket és a státuszt.
-4. Keresésnél se nyisd sorban az ADR-eket. Az `adr-iro` először a `fazis-4-allianz-loop/docs/adr/INDEX.md` fájlt olvassa.
+4. Keresésnél se nyisd sorban az ADR-eket. Az `adr-iro` először a `fazis-4-agent-loop/docs/adr/INDEX.md` fájlt olvassa.
 
 ## ADR séma
 
-Egy döntés egy fájl. Útvonal: `fazis-4-allianz-loop/docs/adr/NNNN-rovid-cim.md`.
+Egy döntés egy fájl. Útvonal: `fazis-4-agent-loop/docs/adr/NNNN-rovid-cim.md`.
 
 ```markdown
 # ADR-NNNN: Cím
@@ -40,4 +40,4 @@ Mit választottunk.
 Mi lesz könnyebb, mi lesz nehezebb. Amit nem tudunk, azt írjuk le, ne találjuk ki.
 ```
 
-Az index egy táblázat a `fazis-4-allianz-loop/docs/adr/INDEX.md` fájlban. Oszlopok: Szám, Cím, Státusz, Dátum, Fájl. Új ADR-nél egy új sor kerül a táblázatba.
+Az index egy táblázat a `fazis-4-agent-loop/docs/adr/INDEX.md` fájlban. Oszlopok: Szám, Cím, Státusz, Dátum, Fájl. Új ADR-nél egy új sor kerül a táblázatba.

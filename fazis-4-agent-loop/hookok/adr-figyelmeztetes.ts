@@ -38,7 +38,7 @@ export function diffMeret(sorok: DiffSor[]): DiffMeret {
 
 export function adrFigyelmeztetes(meret: DiffMeret): string | null {
   if (meret.sor < NAGY_DIFF_SOR && meret.fajl < NAGY_DIFF_FAJL) return null;
-  return `WARNING: a commit diffje nagy (${meret.sor} sor, ${meret.fajl} fájl). Architekturális döntés esetén ADR kellhet: fazis-4-allianz-loop/docs/adr/INDEX.md. A commit létrejön.`;
+  return `WARNING: a commit diffje nagy (${meret.sor} sor, ${meret.fajl} fájl). Architekturális döntés esetén ADR kellhet: fazis-4-agent-loop/docs/adr/INDEX.md. A commit létrejön.`;
 }
 
 export function main(): number {

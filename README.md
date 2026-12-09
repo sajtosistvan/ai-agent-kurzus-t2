@@ -12,7 +12,7 @@ Szemléltető appok a 2. órához. Öt rövid fájl, mindegyik az előzőre ép�
 
 A fázisfájlokban az `ÚJ:` megjegyzés jelöli, mi változott az előzőhöz képest.
 
-A következő óra anyaga a [`fazis-4-allianz-loop/`](fazis-4-allianz-loop/README.md) mappában van: a ciklus ki van írva, a számolás és a szöveges összefoglaló két külön hívás. Indítás: `pnpm fazis4`.
+A következő óra anyaga a [`fazis-4-agent-loop/`](fazis-4-agent-loop/README.md) mappában van: a ciklus ki van írva, a számolás és a szöveges összefoglaló két külön hívás. Indítás: `pnpm fazis4`.
 
 Közös fájlok:
 

@@ -13,6 +13,6 @@
   },
   "include": [
     "*.ts",
-    "fazis-4-allianz-loop/**/*.ts"
+    "fazis-4-agent-loop/**/*.ts"
   ]
 }

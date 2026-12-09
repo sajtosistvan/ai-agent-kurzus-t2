@@ -20,7 +20,7 @@
     "fazis2b": "node --env-file-if-exists=.env fazis-2b-capex.ts",
     "fazis2c": "node --env-file-if-exists=.env fazis-2c-teljes-roi.ts",
     "fazis3": "node --env-file-if-exists=.env fazis-3-roi-agent.ts",
-    "fazis4": "node --env-file-if-exists=.env fazis-4-allianz-loop/agent-loop.ts",
+    "fazis4": "node --env-file-if-exists=.env fazis-4-agent-loop/agent-loop.ts",
     "test": "node --test"
   }
 }

@@ -14,4 +14,4 @@ A kalkulátor-agent csak a `capex_szamol` és a `roi_szamol` eszközöket kapja.
 
 ## Következmények
 
-A ciklus a `fazis-4-allianz-loop/agent-loop.ts` fájlban olvasható. A riport csak akkor fut, ha a `roi_szamol` sikeres eredményt adott. A második hívásnak saját kulcsa kell (`ANTHROPIC_API_KEY`), mert a Messages API-t közvetlenül hívjuk.
+A ciklus a `fazis-4-agent-loop/agent-loop.ts` fájlban olvasható. A riport csak akkor fut, ha a `roi_szamol` sikeres eredményt adott. A második hívásnak saját kulcsa kell (`ANTHROPIC_API_KEY`), mert a Messages API-t közvetlenül hívjuk.

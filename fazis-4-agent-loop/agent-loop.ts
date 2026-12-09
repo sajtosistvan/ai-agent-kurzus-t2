@@ -14,7 +14,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { beker } from "../terminal.ts";
 import { IDOKORLAT_MS, KOLTSEGKERET_FT, MAX_KOR, MODELL, hivasKoltsegFt, peldakerdes } from "./adatok.ts";
 import { eszkozFuttat, eszkozok } from "./eszkozok.ts";
-import { RIPORT_PROMPT, kellRiport, riportCsomag, type EszkozEsemeny } from "./riport.ts";
+import { RIPORT_MAX_TOKEN, RIPORT_PROMPT, kellRiport, riportCsomag, riportFigyelmeztetes, riportSzoveg, type EszkozEsemeny } from "./riport.ts";
 
 console.log(`
 ==================================================================
@@ -153,28 +153,34 @@ while (true) {
   } else if (kellRiport(ennekAKornak)) {
     const csomag = riportCsomag(kerdes, ennekAKornak);
     console.log("\n[AGENT LOOP] a kalkulátor kész. A riport-agent a nyers eredményeket kapja, eszköz nélkül.");
+    // A Haiku 5.5 alapból gondolkodik, és a thinking token beleszámít a max_tokens-be.
+    // A display alapból "omitted": a thinking blokk szövege üres, a ciklus nem írja ki.
+    // 800 tokennél a teljes keret gondolkodásra ment (stop_reason: max_tokens), szöveg nem jött.
+    // A riport rövid szöveg, ezért a gondolkodás ki van kapcsolva.
     const riport = await kliens.messages.create({
       model: MODELL,
-      max_tokens: 800,
+      max_tokens: RIPORT_MAX_TOKEN,
+      thinking: { type: "disabled" },
       system: RIPORT_PROMPT,
       messages: [{ role: "user", content: JSON.stringify(csomag, null, 2) }],
     });
     koltsegFt += hivasKoltsegFt(riport.usage.input_tokens, riport.usage.output_tokens);
-    const szovegek: string[] = [];
-    for (const b of riport.content) {
-      if (b.type === "text") {
-        szovegek.push(b.text);
-        console.log("\n[RIPORT] " + b.text);
-      }
-    }
+    const blokkok = riport.content.map((b) => ({ type: b.type, text: b.type === "text" ? b.text : undefined }));
+    const szoveg = riportSzoveg(blokkok);
+    if (szoveg) console.log("\n[RIPORT] " + szoveg);
+    const figyelmeztetes = riportFigyelmeztetes({ stopReason: riport.stop_reason, szoveg });
+    if (figyelmeztetes) console.log("\n" + figyelmeztetes);
     naploz({
       tipus: "riport",
       stop_reason: riport.stop_reason,
+      blokkok: blokkok.map((b) => b.type),
+      gondolkodas_token: riport.usage.output_tokens_details?.thinking_tokens ?? null,
       be_token: riport.usage.input_tokens,
       ki_token: riport.usage.output_tokens,
       koltseg_ft_osszesen: Math.round(koltsegFt * 100) / 100,
       csomag,
-      szoveg: szovegek.join("\n"),
+      szoveg,
+      guardrail: figyelmeztetes,
     });
   } else {
     console.log("\n[GUARDRAIL] Nincs sikeres roi_szamol ebben a körben: a riport-agent nem fut.");

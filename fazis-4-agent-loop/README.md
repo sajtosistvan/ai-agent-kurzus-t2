@@ -8,7 +8,7 @@ Ebben a mappában a ciklus ki van írva. A számolás és az összefoglaló két
 
 1. A kalkulátor-agent megkapja a `capex_szamol` és a `roi_szamol` eszközöket. A képlet a repo gyökerének kalkulátoraiban van.
 2. A ciklus addig megy, amíg a modell nem kér több eszközt, vagy el nem ér egy megállási feltételt: körszám, idő, költségkeret.
-3. Ha a `roi_szamol` sikeres eredményt adott, egy második hívás írja a szöveges összefoglalót. Eszközt nem kap, csak a nyers JSON-t.
+3. Ha a `roi_szamol` sikeres eredményt adott, egy második hívás írja a szöveges összefoglalót. Eszközt nem kap, csak a nyers JSON-t. Ezen a híváson a gondolkodás ki van kapcsolva: a Haiku 5.5 alapból gondolkodik, és az arra elköltött token beleszámít a `max_tokens` keretbe. Ha a keret így is elfogy, vagy szöveg nem jön, a ciklus `[GUARDRAIL]` sort ír.
 4. Ha hiányzik egy szám, a kalkulátor visszakérdez, és a riport-hívás kimarad.
 
 A terminálon ezek a címkék jönnek: `[TE]`, `[AGENT LOOP]`, `[KALKULÁTOR]`, `[ESZKÖZ]`, `[RIPORT]`, `[GUARDRAIL]`, `[KÉSZ]`, `[NAPLÓ]`.
@@ -49,9 +49,9 @@ A `.claude` mappa ennek a leckének a subagentje, skillje és parancsa, ugyanabb
 
 ```bash
 mkdir -p .claude
-ln -sfn ../fazis-4-allianz-loop/.claude/agents .claude/agents
-ln -sfn ../fazis-4-allianz-loop/.claude/skills .claude/skills
-ln -sfn ../fazis-4-allianz-loop/.claude/commands .claude/commands
+ln -sfn ../fazis-4-agent-loop/.claude/agents .claude/agents
+ln -sfn ../fazis-4-agent-loop/.claude/skills .claude/skills
+ln -sfn ../fazis-4-agent-loop/.claude/commands .claude/commands
 ```
 
 Az `adr-trigger` skill akkor szólal meg, amikor a beszélgetésben architekturális döntés születik. A fájlt az `adr-iro` subagent írja a `docs/adr/` mappába, és frissíti az `INDEX.md`-t. A `riport-agent` ugyanazt a szöveges összefoglalót írja, mint a ciklus második hívása.
@@ -63,7 +63,7 @@ A hook csak figyelmeztet. Nagy staged diffnél (legalább 80 sor, vagy legalább
 Telepítés a repo gyökeréből, egyszer:
 
 ```bash
-sh fazis-4-allianz-loop/hookok/telepit.sh
+sh fazis-4-agent-loop/hookok/telepit.sh
 ```
 
 ## Tesztek

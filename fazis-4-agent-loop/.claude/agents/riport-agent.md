@@ -17,4 +17,4 @@ Szabályok:
 - A végén: megéri-e, mikor térül meg, és mi a legnagyobb bizonytalanság.
 - A soft előnyöket (például gyorsabb feldolgozás) külön sorban említsd, szám nélkül.
 
-Ugyanez a szerep fut a `fazis-4-allianz-loop/agent-loop.ts` második modellhívásában is. Annak a hívásnak nincs eszköze.
+Ugyanez a szerep fut a `fazis-4-agent-loop/agent-loop.ts` második modellhívásában is. Annak a hívásnak nincs eszköze.
