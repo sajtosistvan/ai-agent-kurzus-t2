@@ -67,4 +67,4 @@ Két külön napló van, mindkettő a gitből kizárt `naplo/` mappába ír:
 
 ## A fazis-4 Claude Code-os része
 
-A `fazis-4-agent-loop/.claude/` tananyag, a Claude Code nem tölti be magától, mert csak a repó gyökerének `.claude` mappáját olvassa. Bekötni symlinkkel lehet, a lépések a mappa `README.md`-jében vannak. A pre-commit hook (`sh fazis-4-agent-loop/hookok/telepit.sh`) csak figyelmeztet nagy staged diffnél (legalább 80 sor vagy 8 fájl), a commitot nem állítja meg.
+A `fazis-4-agent-loop/.claude/` tananyag, a Claude Code nem tölti be magától, mert csak a repó gyökerének `.claude` mappáját olvassa. Bekötni symlinkkel lehet, a lépések a mappa `README.md`-jében vannak. A pre-commit hook (`sh fazis-4-agent-loop/hookok/telepit.sh`) csak figyelmeztet nagy staged diffnél (legalább 80 sor vagy 8 fájl), a commitot nem állítja meg. A Claude Code hook (`.claude/settings.json`, `PreToolUse` a Bash-ra, `fazis-4-agent-loop/hookok/claude-hook.ts`) ugyanerre a méretre a Claude által indított commitot megállítja, ha nincs benne `docs/adr/` alatti fájl: ilyenkor ADR-t kell írni, vagy `ADR_NEM_KELL=1` előtaggal újra commitolni.

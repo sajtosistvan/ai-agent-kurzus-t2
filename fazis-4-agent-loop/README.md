@@ -25,7 +25,7 @@ A terminálon ezek a címkék jönnek: `[TE]`, `[AGENT LOOP]`, `[KALKULÁTOR]`, 
 | `.claude/skills/adr-trigger/` | észreveszi a döntést, megadja az ADR sémát, az írást az `adr-iro`-ra bízza |
 | `.claude/commands/adr.md` | `/adr` parancs ugyanerre |
 | `docs/adr/` | az ADR-ek és az `INDEX.md`. Kereséskor először az indexet olvasd |
-| `hookok/` | pre-commit WARNING, ha a staged diff nagy |
+| `hookok/` | pre-commit WARNING, ha a staged diff nagy, és a Claude Code hook, ami nagy diffnél ADR nélkül megállítja Claude commitját |
 
 ## Indítás
 
@@ -55,6 +55,12 @@ ln -sfn ../fazis-4-agent-loop/.claude/commands .claude/commands
 ```
 
 Az `adr-trigger` skill akkor szólal meg, amikor a beszélgetésben architekturális döntés születik. A fájlt az `adr-iro` subagent írja a `docs/adr/` mappába, és frissíti az `INDEX.md`-t. A `riport-agent` ugyanazt a szöveges összefoglalót írja, mint a ciklus második hívása.
+
+## Claude Code hook
+
+Ugyanez a szabály Claude-ra is figyel. A repo gyökerének `.claude/settings.json` fájljában egy `PreToolUse` hook minden Bash-parancs előtt lefuttatja a `hookok/claude-hook.ts`-t. Ha a parancs `git commit`, a diff nagy (legalább 80 sor vagy 8 fájl), és nincs benne `docs/adr/` alatti fájl, a hook egyszer megállítja a commitot. Az indoklást Claude kapja meg: megnézi, született-e döntés, és ha igen, az `adr-iro` megírja az ADR-t, ami így még ugyanabba a commitba kerül. Ha nem kell ADR, Claude elmondja, miért, és `ADR_NEM_KELL=1 git commit …` paranccsal commitol újra.
+
+A git hook a kézi commitokat figyeli, a Claude Code hook a Claude által indítottakat. A diff méretét mindkettő ugyanazzal a függvénnyel méri (`adr-figyelmeztetes.ts`). A hook az indítás után a `/hooks` menüben látszik.
 
 ## Git hook
 

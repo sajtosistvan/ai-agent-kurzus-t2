@@ -1,0 +1,19 @@
+{
+  "enabledPlugins": {
+    "github@anthropic-plugin-directory": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/fazis-4-agent-loop/hookok/claude-hook.ts\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
