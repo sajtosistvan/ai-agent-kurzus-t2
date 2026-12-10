@@ -2,12 +2,12 @@
 // >>> BELSŐ MONOLÓG VÁLTOZAT <<<  Ez a 4-beszelgetes.ts másolata.
 // A memória és a guardrail ugyanaz, minden modellhívás előtt megjelenik a belső monológ.
 // Indítás:  pnpm szint4:monolog
-// Kilépés: üres sor vagy "vége"
+// Kilépés: üres sor, "vége", "exit" vagy Ctrl+D
 
 import Anthropic from "@anthropic-ai/sdk";
 import { capexEszkoz, capexEszkozLeiras, roiEszkoz, roiEszkozLeiras } from "./kalkulator-eszkozok.ts";
 import { jsonlNaplo } from "./jsonl-naplo.ts";
-import { kilepes, sorBeolvas } from "./sor-beolvas.ts";
+import { beker, kilepes, zar } from "./terminal.ts";
 
 const SZURKE: string = "\x1b[90m";
 const SZIN_VEGE: string = "\x1b[0m";
@@ -48,7 +48,6 @@ if (!process.env.ANTHROPIC_API_KEY) {
 }
 
 const kliens: Anthropic = new Anthropic();
-const beolvas = sorBeolvas(process.stdin, process.stdout, "TE: ");
 const MAX_KOR: number = 8;
 const naplo = jsonlNaplo("szint-4-monolog");
 const uzenetek: Anthropic.MessageParam[] = [];
@@ -105,14 +104,12 @@ console.log("\nROI-tanácsadó, belső monológgal. Napló:", naplo.ut);
 console.log('Kilépés: üres sor, "vége", "exit" vagy Ctrl+D\n');
 
 while (true) {
-  const sor: string | null = await beolvas.kovetkezo();
-  if (sor === null) break;
-  const kerdes: string = sor.trim();
+  const kerdes: string = await beker("TE: ");
   if (kilepes(kerdes)) break;
   const valasz: string = await kerdesFeldolgoz(kerdes);
   console.log("\nASSZISZTENS: " + valasz);
   console.log(`(memória: ${uzenetek.length} üzenet)\n`);
 }
 
-beolvas.zar();
+zar();
 console.log("Viszlát!");

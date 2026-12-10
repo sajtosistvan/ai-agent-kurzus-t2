@@ -8,14 +8,14 @@
 //   2. GUARDRAIL   a fejlesztés legfeljebb 24 hónap, az átvett arány 0 és 1 között.
 //                  A MI KÓDUNK utasítja el, a kalkulátor meg se hívódik.
 //
-// Ha egy szám hiányzik, a modell visszakérdez, és nem számol. Üres sor vagy "vége": kilépés.
+// Ha egy szám hiányzik, a modell visszakérdez, és nem számol. Üres sor, "vége", "exit" vagy Ctrl+D: kilépés.
 //
 // Olvasd felülről lefelé. Indítás:  pnpm szint4
 
 import Anthropic from "@anthropic-ai/sdk";
 import { capexEszkoz, capexEszkozLeiras, roiEszkoz, roiEszkozLeiras } from "./kalkulator-eszkozok.ts";
 import { jsonlNaplo } from "./jsonl-naplo.ts";
-import { kilepes, sorBeolvas } from "./sor-beolvas.ts";
+import { beker, kilepes, zar } from "./terminal.ts";
 
 const MODELL: string = process.env.MODELL || "claude-haiku-5-5";
 const GONDOLKODAS = { type: "disabled" } as const;
@@ -40,7 +40,6 @@ if (!process.env.ANTHROPIC_API_KEY) {
 }
 
 const kliens: Anthropic = new Anthropic();
-const beolvas = sorBeolvas(process.stdin, process.stdout, "TE: ");
 const MAX_KOR: number = 8;
 const naplo = jsonlNaplo("szint-4");
 const uzenetek: Anthropic.MessageParam[] = [];
@@ -105,14 +104,12 @@ console.log("fejlesztés 3 hónap, felfutás 4 hónap. Megéri?");
 console.log('Kilépés: üres sor, "vége", "exit" vagy Ctrl+D. Napló:', naplo.ut, "\n");
 
 while (true) {
-  const sor: string | null = await beolvas.kovetkezo();
-  if (sor === null) break;
-  const kerdes: string = sor.trim();
+  const kerdes: string = await beker("TE: ");
   if (kilepes(kerdes)) break;
   const valasz: string = await kerdesFeldolgoz(kerdes);
   console.log("\nASSZISZTENS: " + valasz);
   console.log(`(memória: ${uzenetek.length} üzenet)\n`);
 }
 
-beolvas.zar();
+zar();
 console.log("Viszlát!");

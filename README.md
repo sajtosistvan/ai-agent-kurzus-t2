@@ -27,7 +27,7 @@ A belső monológ változatok ugyanazt futtatják, és a thinking blokkot szürk
 3. Másold le a `.env.example` fájlt `.env` néven, és írd be az `ANTHROPIC_API_KEY` kulcsot. A `.env` nem kerül gitbe.
 4. `pnpm szint1`
 
-Saját kérdés: `pnpm szint3 -- "Ide írd a folyamat leírását"`. A 4. szinten üres sorral vagy a `vége` szóval lépsz ki.
+Saját kérdés: `pnpm szint3 -- "Ide írd a folyamat leírását"`. A 4. szinten üres sorral, a `vége` vagy az `exit` szóval, vagy Ctrl+D-vel lépsz ki. A kérdések csőből is jöhetnek (`printf "...\n...\n" | pnpm szint4`).
 
 Típusok: `pnpm typecheck`. Tesztek: `pnpm test`.
 
@@ -42,7 +42,7 @@ A szint fájl felülről lefelé fut. A kimenet számozott lépésekre van bontv
 - `kalkulator-eszkozok.ts`: az eszköz határa a szintekhez: a két eszközleírás, a bemenet ellenőrzése, a guardrail és a riport szövegének kiszedése.
 - `jsonl-naplo.ts`: lépésenként egy JSON sor a `naplo/` mappába (3., 4., 5. szint és a 4. fázis).
 - `naplo.ts`: a korábbi fázisok naplója, futásonként egy JSON fájl a teljes kéréssel és válasszal.
-- `terminal.ts`: egy sor beolvasása a terminálból.
+- `terminal.ts`: egy sor beolvasása a terminálból vagy csőből, és a kilépő szavak (`kilepes`). A 4. szint és a fázisok használják.
 - `szemleltetes.html`: az öt fázis lépésről lépésre, ábrán. Böngészőben nyílik, nyilakkal lapozható.
 
 ## Korábbi fázisok
