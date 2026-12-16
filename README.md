@@ -36,6 +36,7 @@ böngésző  ⇄  /api/chat  ⇄  orchestrator
 | `evals/` | minőségmérés: esetek, futtató, legutóbbi riport |
 | `.github/workflows/` | CI, eval, code review |
 | `.claude/` | engedélyek és a commit előtti eval-őr |
+| `mintak/` | a korábbi, parancssori változat lépésről lépésre, kézzel írt agent looppal; külön `package.json`-nal |
 
 ## Riport küldése
 

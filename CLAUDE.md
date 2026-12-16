@@ -24,6 +24,8 @@ Fullstack chat: egy orchestrator agent beszélget, és két szakértőnek deleg�
 - Az importok `.ts` és `.tsx` kiterjesztéssel hivatkoznak, mert a szkripteket a Node közvetlenül futtatja.
 - Az azonosítók magyarul, ékezet nélkül vannak.
 
+- A `mintak/` a korábbi, parancssori változat. Csak referencia, az új kód nem importál belőle.
+
 ## Commit
 
 Conventional commit, egy commit egy gondolat. Ha prompt, eszköz vagy kalkulátor változott, a commit előtt friss, sikeres `pnpm eval` kell. Ezt a `.claude/hooks/eval-or.ts` ellenőrzi. A riport (`evals/riport/`) is a commit része.
