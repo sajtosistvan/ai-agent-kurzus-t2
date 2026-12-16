@@ -40,7 +40,7 @@ Most add meg a felületen az `ANTHROPIC_API_KEY` és az `APP_JELSZO` értékét.
 ### 3. Forrás és első kiadás
 
 ~~~
-Kösd a web szolgáltatást a GitHub-repó main ágához, és kövesd a kiadást a naplóból, amíg el nem készül.
+Kösd a web szolgáltatást a GitHub-repó production ágához, és kövesd a kiadást a naplóból, amíg el nem készül.
 Ha hibára fut, mondd meg az okát, és még ne javíts semmit.
 ~~~
 
@@ -58,11 +58,49 @@ Adj nyilvános címet a web szolgáltatásnak, majd hívd meg rajta az /api/heal
 
 Eszközök: `generate-domain`
 
-Várt válasz: `{"ok":true,"verzio":"<commit>","folyamatok":6}`. Ezután nyisd meg a címet a böngészőben, és a jelszóval lépj be.
+Várt válasz: `{"ok":true,"kornyezet":"production","verzio":"<commit>","folyamatok":6}`. Ezután nyisd meg a címet a böngészőben, és a jelszóval lépj be.
+
+## Környezetek
+
+Egy Railway-projektben két környezet van, külön adatbázissal, titkokkal és címmel.
+
+| | `uat` | `production` |
+|---|---|---|
+| Mire való | a változás kipróbálása és elfogadása | éles használat |
+| Ág | `main` | `production` |
+| Mikor frissül | minden merge után | az elfogadott commit kitolásakor |
+| Adat | mintaadat, szabadon átírható | éles adat |
+| Levélküldés | nincs `SMTP_URL`, a riport csak az adatbázisba kerül | `SMTP_URL` szerint |
+
+### Az UAT felépítése
+
+Előfeltétel: a Railway GitHub-alkalmazása hozzáfér a repóhoz (GitHub: Settings, Applications, Railway, Configure). Nélküle nyilvános repóból az első kiadás még elindul, de a push nem indít újat.
+
+~~~
+Hozz létre egy uat környezetet a production másolataként, de még ne adj ki semmit.
+Az OLVASO_JELSZO, a JOVAHAGYAS_TITOK és a Postgres jelszava legyen új véletlen érték,
+az ANTHROPIC_API_KEY és az APP_JELSZO maradjon üres. SMTP_URL ne legyen.
+Az uat web szolgáltatása a main ágat kövesse. A titkok értékét ne írd ki.
+~~~
+
+A másolás az éles titkokat is átviszi, ezért az első kiadás előtt kell lecserélni őket. A forrást csak az `uat` környezetben, függő (staged) módosításként kösd be, mert az azonnali bekötés az éles környezetre is érvényes.
+
+Ezután add meg a felületen, az `uat` környezetben az `ANTHROPIC_API_KEY` (külön kulcs, alacsony költési limittel) és az `APP_JELSZO` értékét. Jelszó nélkül az alkalmazás 503-as választ ad.
 
 ## Folyamatos kiadás
 
-A `main` ágra kerülő minden commit új kiadást indít. A `web` szolgáltatás beállításainál kapcsold be a **Wait for CI** lehetőséget, így csak zöld CI után indul.
+1. A `main` ágra kerülő commit az UAT-ra megy ki.
+2. Nyisd meg az UAT `/api/health` címét. A `kornyezet` értéke `uat`, a `verzio` az elfogadásra váró commit.
+3. Próbáld ki a változást az UAT-on.
+4. Elfogadás után ugyanazt a commitot told a `production` ágra:
+
+~~~
+git push origin <elfogadott commit>:refs/heads/production
+~~~
+
+5. Ellenőrizd az éles `/api/health` címet: ugyanazt a `verzio` értéket kell adnia.
+
+A `production` ágra közvetlenül nem commitolunk. Mindkét környezetben kapcsold be a **Wait for CI** lehetőséget a `web` szolgáltatásnál, így csak zöld CI után indul kiadás.
 
 ## Visszaállás
 
