@@ -1,7 +1,9 @@
 node_modules
+.next
 .env
-naplo
-# előadói jegyzet, helyi útvonalakkal
-SUGO.md
-# a Playwright MCP képernyőképei
-.playwright-mcp/
+.env.local
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+.remember
+.playwright-mcp
