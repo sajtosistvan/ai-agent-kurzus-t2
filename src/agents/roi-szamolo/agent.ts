@@ -1,3 +1,5 @@
+// Dokumentáció: https://ai-sdk.dev/docs/agents/subagents
+
 import { isStepCount, ToolLoopAgent } from "ai";
 import { z } from "zod";
 import { feltetelekSema } from "../../kalkulator/roi.ts";

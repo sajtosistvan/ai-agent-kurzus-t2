@@ -1,3 +1,5 @@
+// Dokumentáció: https://ai-sdk.dev/docs/agents/subagents
+
 import { isStepCount, ToolLoopAgent } from "ai";
 import { modell } from "../kozos/modell.ts";
 import { naplozas } from "../kozos/naplo.ts";

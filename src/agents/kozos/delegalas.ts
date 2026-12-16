@@ -1,3 +1,5 @@
+// Dokumentáció: https://ai-sdk.dev/docs/agents/subagents
+
 import {
   readUIMessageStream,
   toUIMessageStream,

@@ -1,3 +1,5 @@
+// Dokumentáció: https://ai-sdk.dev/docs/agents/overview
+
 import { isStepCount, ToolLoopAgent, type InferAgentUIMessage } from "ai";
 import type { Meresek } from "../kozos/delegalas.ts";
 import { modell } from "../kozos/modell.ts";
