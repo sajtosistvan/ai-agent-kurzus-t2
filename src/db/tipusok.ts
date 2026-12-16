@@ -33,4 +33,14 @@ export type Adatbazis = {
     eredmeny: ColumnType<RoiEredmeny, string, never>;
     letrehozva: Generated<Date>;
   };
+  kikuldott_riportok: {
+    id: Generated<number>;
+    hivas_id: string;
+    szamitas_id: number;
+    cimzett: string;
+    targy: string;
+    szoveg: string;
+    allapot: "folyamatban" | "elkuldve" | "csak mentve" | "hiba";
+    letrehozva: Generated<Date>;
+  };
 };

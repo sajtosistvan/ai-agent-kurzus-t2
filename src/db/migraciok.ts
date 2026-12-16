@@ -59,4 +59,21 @@ export const migraciok: Record<string, Migration> = {
         )`.execute(db);
     },
   },
+
+  "003_kikuldott_riportok": {
+    async up(db: Kysely<any>) {
+      // A hivas_id egyedi: ugyanaz a jóváhagyott hívás kétszer nem küldhet levelet.
+      await sql`
+        CREATE TABLE kikuldott_riportok (
+          id serial PRIMARY KEY,
+          hivas_id text NOT NULL UNIQUE,
+          szamitas_id integer NOT NULL REFERENCES roi_szamitasok(id),
+          cimzett text NOT NULL,
+          targy text NOT NULL,
+          szoveg text NOT NULL,
+          allapot text NOT NULL,
+          letrehozva timestamptz NOT NULL DEFAULT now()
+        )`.execute(db);
+    },
+  },
 };
