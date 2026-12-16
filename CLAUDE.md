@@ -26,6 +26,10 @@ Fullstack chat: egy orchestrator agent beszélget, és két szakértőnek deleg�
 
 - A `mintak/` a korábbi, parancssori változat. Csak referencia, az új kód nem importál belőle.
 
+## Döntések
+
+Architekturális döntésnél ADR készül a `docs/adr/` mappába. Az `adr-figyelo` skill veszi észre, az `adr-iro` agent írja meg. Kereséskor a `docs/adr/INDEX.md` fájllal kezdd.
+
 ## Commit
 
 Conventional commit, egy commit egy gondolat. Ha prompt, eszköz vagy kalkulátor változott, a commit előtt friss, sikeres `pnpm eval` kell. Ezt a `.claude/hooks/eval-or.ts` ellenőrzi. A riport (`evals/riport/`) is a commit része.
