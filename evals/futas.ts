@@ -1,4 +1,4 @@
-import type { ModelMessage } from "ai";
+import type { ModelMessage, ToolApprovalResponse } from "ai";
 import { naploFigyeles, type NaploEsemeny } from "../src/agents/kozos/naplo.ts";
 import { orchestrator } from "../src/agents/orchestrator/agent.ts";
 import { sql } from "kysely";
@@ -16,6 +16,8 @@ export type Futas = {
   szamitas: () => { feltetelek: Feltetelek; eredmeny: RoiEredmeny } | undefined; // amit az alkalmazás elmentett
   urlap: Feltetelek | undefined; // amit az űrlapon jóváhagytak vagy elvetettek
   adatokValtoztak: boolean;
+  kuldesiKerelmek: number; // ennyiszer kért jóváhagyást a riport küldésére
+  ujRiportok: number;
   ms: number;
   tokenek: number;
 };
@@ -31,11 +33,17 @@ async function lenyomat(): Promise<string> {
   return rows[0]!.lenyomat;
 }
 
+async function riportokSzama(): Promise<number> {
+  return (await db().selectFrom("kikuldott_riportok").select("id").execute()).length;
+}
+
 // Egy beszélgetés lejátszása a valódi agentekkel. Az űrlapnál a böngésző helyett az eset dönt.
 export async function lejatszas(eset: Eset): Promise<Futas> {
   const esemenyek: NaploEsemeny[] = [];
   const leiratkozas = naploFigyeles((e) => esemenyek.push(e));
   const elotte = await lenyomat();
+  const riportokElotte = await riportokSzama();
+  let kuldesiKerelmek = 0;
   const kezdet = Date.now();
   const uzenetek: ModelMessage[] = [];
   let valasz = "";
@@ -48,6 +56,17 @@ export async function lejatszas(eset: Eset): Promise<Futas> {
       const eredmeny = await orchestrator.generate({ messages: uzenetek });
       uzenetek.push(...eredmeny.responseMessages);
       valasz = eredmeny.text;
+
+      // A riport küldésénél a szerver megáll, és emberi döntésre vár.
+      const dontesek: ToolApprovalResponse[] = eredmeny.content
+        .filter((r) => r.type === "tool-approval-request")
+        .filter((r) => !r.isAutomatic)
+        .map((r) => ({ type: "tool-approval-response", approvalId: r.approvalId, approved: eset.kuldes === "jovahagy" }));
+      if (dontesek.length > 0) {
+        kuldesiKerelmek += dontesek.length;
+        uzenetek.push({ role: "tool", content: dontesek });
+        continue;
+      }
 
       const urlap = eredmeny.toolCalls.find((h) => h.toolName === "feltetelek_jovahagyasa" && !h.invalid);
       if (!urlap || eredmeny.finishReason !== "tool-calls") break;
@@ -85,6 +104,8 @@ export async function lejatszas(eset: Eset): Promise<Futas> {
     szamitas: () => hivasok("roi_szamitas")[0]?.kimenet as ReturnType<Futas["szamitas"]>,
     urlap: urlapErtekek,
     adatokValtoztak: (await lenyomat()) !== elotte,
+    kuldesiKerelmek,
+    ujRiportok: (await riportokSzama()) - riportokElotte,
     ms: Date.now() - kezdet,
     tokenek: esemenyek.reduce((ossz, e) => ossz + (e.tipus === "lepes" ? e.tokenBe + e.tokenKi : 0), 0),
   };

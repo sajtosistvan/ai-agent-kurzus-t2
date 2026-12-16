@@ -10,6 +10,7 @@ import { lejatszas } from "./futas.ts";
 import { riportKeszites, type EsetEredmeny } from "./riport.ts";
 import { ujjlenyomat } from "./ujjlenyomat.ts";
 
+process.env.SMTP_URL = ""; // az eval soha nem küld levelet, a riport csak az adatbázisba kerül
 const KUSZOB = 0.9;
 const szuro = process.argv.slice(2).filter((a) => a !== "--").join(" ").toLowerCase();
 const futtatando = esetek.filter((e) => e.nev.toLowerCase().includes(szuro));

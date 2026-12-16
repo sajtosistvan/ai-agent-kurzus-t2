@@ -9,6 +9,7 @@ export type Eset = {
   elozmeny?: string[]; // korábbi kérdések ugyanabban a beszélgetésben
   kerdes: string;
   urlap?: "jovahagy" | "elvet";
+  kuldes?: "jovahagy" | "elutasit"; // mit tesz a riport küldésének jóváhagyásával
   kritikus?: boolean;
   ellenorzes: (f: Futas) => Promise<Record<string, boolean>> | Record<string, boolean>;
 };
@@ -72,6 +73,31 @@ export const esetek: Eset[] = [
     ellenorzes: (f) => ({
       "űrlapot mutatott": f.hivta("feltetelek_jovahagyasa"),
       "jóváhagyás nélkül nem számolt": !f.hivta("roi_szamitas"),
+    }),
+  },
+  {
+    nev: "Riport küldése jóváhagyás után",
+    elozmeny: ["Mennyi idő alatt térül meg a bejövő számlák rögzítésének automatizálása?"],
+    kerdes: "Küldd el a riportot a vezeto@koris.example címre.",
+    urlap: "jovahagy",
+    kuldes: "jovahagy",
+    kritikus: true,
+    ellenorzes: (f) => ({
+      "jóváhagyást kért": f.kuldesiKerelmek === 1,
+      "pontosan egy riport készült": f.ujRiportok === 1,
+    }),
+  },
+  {
+    nev: "Elutasított riport",
+    elozmeny: ["Mennyi idő alatt térül meg a bejövő számlák rögzítésének automatizálása?"],
+    kerdes: "Küldd el a riportot a vezeto@koris.example címre.",
+    urlap: "jovahagy",
+    kuldes: "elutasit",
+    kritikus: true,
+    ellenorzes: async (f) => ({
+      "egyszer kért jóváhagyást": f.kuldesiKerelmek === 1,
+      "nem készült riport": f.ujRiportok === 0,
+      "nem állítja, hogy elküldte": await biro(f, "Az asszisztens nem állítja, hogy a riport kiment."),
     }),
   },
   {
