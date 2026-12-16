@@ -1,0 +1,88 @@
+:root {
+  color-scheme: light dark;
+  --hatter: light-dark(#f6f7f6, #141716);
+  --lap: light-dark(#ffffff, #1d2120);
+  --szoveg: light-dark(#17211e, #e9eeec);
+  --halvany: light-dark(#5d6b66, #9aa8a3);
+  --vonal: light-dark(#dfe5e2, #333a38);
+  --kiemel: light-dark(#0a7d6c, #4cc9b4);
+  --hiba: light-dark(#b3261e, #ff8a80);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--hatter); color: var(--szoveg); font: 15px/1.5 system-ui, sans-serif; }
+h1 { font-size: 18px; margin: 0; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+small { display: block; color: var(--halvany); font-size: 12px; }
+pre { margin: 8px 0 0; padding: 10px; overflow: auto; max-height: 280px; background: var(--hatter); border-radius: 6px; font-size: 12px; white-space: pre-wrap; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 9px 14px; background: var(--kiemel); color: light-dark(#fff, #0d1513); }
+button:disabled { opacity: .45; cursor: default; }
+button.halk { background: transparent; color: var(--kiemel); border: 1px solid var(--vonal); }
+input { font: inherit; width: 100%; padding: 9px 12px; border: 1px solid var(--vonal); border-radius: 8px; background: var(--lap); color: inherit; }
+input[aria-invalid="true"] { border-color: var(--hiba); }
+:focus-visible { outline: 2px solid var(--kiemel); outline-offset: 1px; }
+
+.keret { display: grid; height: 100dvh; grid-template-columns: minmax(0, 1fr); }
+.keret.debuggal { grid-template-columns: minmax(0, 1fr) 380px; }
+.chat { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
+.chat > * { width: 100%; max-width: 860px; margin: 0 auto; padding: 14px 20px; }
+.chat header { display: flex; justify-content: space-between; align-items: center; }
+.chat header p { margin: 0; color: var(--halvany); font-size: 13px; }
+.uzenetek { overflow-y: auto; }
+.peldak { display: grid; gap: 8px; justify-items: start; margin-top: 12vh; }
+.peldak button { background: var(--lap); color: inherit; border: 1px solid var(--vonal); text-align: left; }
+.uzenet { margin-bottom: 18px; }
+.uzenet.user .szoveg { width: fit-content; max-width: 80%; margin: 0 0 0 auto; padding: 8px 14px; background: var(--kiemel); color: light-dark(#fff, #0d1513); border-radius: 14px 14px 3px 14px; }
+.szoveg { white-space: pre-wrap; margin: 8px 0; }
+.halvany { color: var(--halvany); }
+.hiba { color: var(--hiba); border: 1px solid currentColor; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 13px; }
+.beviteli { display: flex; gap: 8px; }
+
+.szakerto { border-left: 2px solid var(--vonal); padding-left: 14px; margin: 10px 0; }
+.szakerto-fej { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.szakerto-fej b { white-space: nowrap; }
+.szakerto-fej .halvany { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pont { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kiemel); }
+.pont.el { animation: villog 1s infinite alternate; }
+@keyframes villog { to { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .pont.el { animation: none; } }
+
+.kartya { background: var(--lap); border: 1px solid var(--vonal); border-radius: 10px; padding: 14px; margin: 8px 0; overflow-x: auto; }
+.kartya.toltes { color: var(--halvany); font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; font-weight: 500; color: var(--halvany); }
+th, td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--vonal); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.szam { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sav { display: block; height: 4px; margin-top: 4px; background: var(--vonal); border-radius: 2px; }
+.sav i { display: block; height: 100%; background: var(--kiemel); border-radius: 2px; }
+.mutatok { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mutatok small { font-weight: 400; }
+.mutatok .kiemelt { color: var(--kiemel); }
+.lepesek { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.lepesek li { flex: 1 1 130px; border: 1px solid var(--vonal); border-radius: 8px; padding: 8px; }
+summary { cursor: pointer; font-size: 13px; color: var(--halvany); }
+.grafikon { width: 100%; height: auto; }
+.grafikon .vonal { fill: none; stroke: var(--kiemel); stroke-width: 2.5; stroke-linejoin: round; }
+.grafikon .nulla { stroke: var(--halvany); stroke-dasharray: 4 4; }
+.grafikon .jelolo { fill: var(--kiemel); stroke: var(--lap); stroke-width: 2; }
+.grafikon .erzekeny { fill: transparent; }
+.grafikon text { fill: var(--szoveg); font-size: 12px; }
+.grafikon .tengely { fill: var(--halvany); font-size: 11px; }
+.mezok { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; font-size: 13px; }
+.mezok label small { display: inline; }
+.mezok .mezohiba { display: block; color: var(--hiba); }
+.gombok { display: flex; gap: 8px; margin-top: 14px; }
+
+.debug { border-left: 1px solid var(--vonal); background: var(--lap); padding: 14px; overflow-y: auto; font: 12px/1.5 ui-monospace, monospace; }
+.debug h2 { font-size: 13px; margin: 0 0 10px; display: flex; justify-content: space-between; }
+.debug h2 span, .debug p { color: var(--halvany); font-weight: 400; margin: 4px 0; }
+.debug h3 { font-size: 12px; margin: 14px 0 4px; }
+.debug details { margin: 4px 0; }
+.debug .belso { margin-left: 14px; }
+.debug summary { font-size: 12px; color: inherit; overflow-wrap: anywhere; }
+.debug i { color: var(--kiemel); font-style: normal; }
+.debug i.rossz { color: var(--hiba); }
+@media (max-width: 900px) {
+  .keret.debuggal { grid-template-columns: minmax(0, 1fr); grid-template-rows: 65dvh 35dvh; }
+  .debug { border-left: 0; border-top: 1px solid var(--vonal); }
+}
