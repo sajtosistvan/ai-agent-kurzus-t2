@@ -29,7 +29,7 @@ Eszközök: `create-project`, `deploy-template`
 ~~~
 Hozz létre egy üres web szolgáltatást. Állítsd be a változóit:
 DATABASE_URL a Postgres szolgáltatás DATABASE_URL változójára hivatkozzon,
-OLVASO_JELSZO legyen véletlen érték, a MODELL pedig claude-haiku-5-5.
+OLVASO_JELSZO és a JOVAHAGYAS_TITOK legyen két külön véletlen érték, a MODELL pedig claude-haiku-5-5.
 A titkok értékét ne írd ki.
 ~~~
 
@@ -76,4 +76,6 @@ Melyik volt a legutóbbi sikeres kiadás? Állítsd vissza azt.
 | `OLVASO_JELSZO` | véletlen érték, betűk és számok |
 | `ANTHROPIC_API_KEY` | külön kulcs, havi költési limittel |
 | `APP_JELSZO` | az alkalmazás közös jelszava, éles környezetben kötelező; legalább 20 véletlen karakter |
+| `JOVAHAGYAS_TITOK` | véletlen érték (`openssl rand -hex 32`), nélküle éles környezetben nem küldhető riport |
+| `SMTP_URL` | opcionális, nélküle a riport csak az adatbázisba kerül |
 | `MODELL` | opcionális |

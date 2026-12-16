@@ -15,6 +15,7 @@ Fullstack chat: egy orchestrator agent beszélget, és két szakértőnek deleg�
 
 - Minden agent a `src/agents/<név>/` mappában él: `agent.ts`, `prompt.ts`, `tools/`. Egy eszköz egy fájl. A prompt egyetlen string, XML címkékkel tagolva.
 - Az orchestrator csak beszélget és delegál. Adatbázist vagy kalkulátort nem kaphat eszközként.
+- Kifelé ható vagy visszavonhatatlan eszköz csak `toolApproval` szabállyal kerülhet be, és az orchestratoré, mert alagent nem kérhet jóváhagyást.
 - A modell nem számol. A képlet egyetlen helye a `src/kalkulator/roi.ts`, a korlátok a `feltetelekSema` sémában vannak.
 - Ismétlődő lekérdezés Kysely query builderrel készül. A modell által írt SQL csak az `sqlFuttatas` függvényen át futhat.
 - Minden eszköznek saját mappája van a `src/components/tools/` alatt: `index.tsx`, `toltes.tsx`, `eredmeny.tsx`.

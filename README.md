@@ -22,18 +22,24 @@ Próbáld ki: „Mennyi idő alatt térül meg a bejövő számlák rögzítés�
 böngésző  ⇄  /api/chat  ⇄  orchestrator
                               ├─ folyamat_elemzo          → Postgres (query builder és csak olvasó SQL)
                               ├─ feltetelek_jovahagyasa   → űrlap a böngészőben
-                              └─ roi_szamolo              → kalkulátor, mentés
+                              ├─ roi_szamolo              → kalkulátor, mentés
+                              └─ riport_kuldese           → email, csak emberi jóváhagyás után
 ~~~
 
 | Mappa | Tartalom |
 |---|---|
 | `src/agents/` | agentenként `agent.ts`, `prompt.ts`, `tools/` |
 | `src/kalkulator/` | a megtérülés képlete és a feltevések korlátai |
+| `src/riport/` | a kiküldhető riport szövege és a levélküldés |
 | `src/db/` | séma, migrációk, mintaadat, a két adatbázis-kapcsolat |
 | `src/components/tools/` | eszközönként a megjelenítő komponensek |
 | `evals/` | minőségmérés: esetek, futtató, legutóbbi riport |
 | `.github/workflows/` | CI, eval, code review |
 | `.claude/` | engedélyek és a commit előtti eval-őr |
+
+## Riport küldése
+
+A `docker compose` egy helyi teszt-postafiókot is elindít. A kiküldött levelek itt jelennek meg: http://localhost:8025. Valódi címre helyben semmi nem megy ki. Ha nincs `SMTP_URL`, a riport csak az adatbázisba kerül.
 
 ## Debug
 
