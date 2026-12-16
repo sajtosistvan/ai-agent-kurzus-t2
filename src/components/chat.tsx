@@ -1,11 +1,16 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } from "ai";
+import {
+  DefaultChatTransport,
+  lastAssistantMessageIsCompleteWithApprovalResponses,
+  lastAssistantMessageIsCompleteWithToolCalls,
+} from "ai";
 import { useEffect, useRef, useState } from "react";
 import type { ChatUzenet } from "../agents/orchestrator/agent.ts";
 import { DebugPanel, useDebugKonzol } from "./debug-panel.tsx";
 import { FeltetelekJovahagyasa } from "./tools/feltetelek-jovahagyasa/index.tsx";
+import { RiportKuldese } from "./tools/riport-kuldese/index.tsx";
 import { SzakertoKartya } from "./szakerto-kartya.tsx";
 
 const PELDAK = [
@@ -15,10 +20,11 @@ const PELDAK = [
 ];
 
 export function Chat() {
-  const { messages, sendMessage, addToolOutput, status, stop, error, regenerate } = useChat<ChatUzenet>({
+  const { messages, sendMessage, addToolOutput, addToolApprovalResponse, status, stop, error, regenerate } = useChat<ChatUzenet>({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
-    // Ha a felhasználó döntött az űrlapról, a beszélgetés magától folytatódik.
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    // Ha a felhasználó döntött (űrlap vagy küldés jóváhagyása), a beszélgetés magától folytatódik.
+    sendAutomaticallyWhen: (allapot) =>
+      lastAssistantMessageIsCompleteWithToolCalls(allapot) || lastAssistantMessageIsCompleteWithApprovalResponses(allapot),
   });
   const [szoveg, setSzoveg] = useState("");
   const [debug, setDebug] = useState(true);
@@ -30,10 +36,14 @@ export function Chat() {
   }, [messages]);
 
   const dolgozik = status === "submitted" || status === "streaming";
-  const urlapVar = messages.at(-1)?.parts.some((p) => p.type === "tool-feltetelek_jovahagyasa" && p.state === "input-available");
+  const dontesreVar = messages.at(-1)?.parts.some(
+    (p) =>
+      (p.type === "tool-feltetelek_jovahagyasa" && p.state === "input-available") ||
+      (p.type === "tool-riport_kuldese" && p.state === "approval-requested"),
+  );
 
   function kuldes(uzenet: string) {
-    if (!uzenet.trim() || dolgozik || urlapVar) return;
+    if (!uzenet.trim() || dolgozik || dontesreVar) return;
     sendMessage({ text: uzenet });
     setSzoveg("");
   }
@@ -78,6 +88,8 @@ export function Chat() {
                         }
                       />
                     );
+                  case "tool-riport_kuldese":
+                    return <RiportKuldese key={part.toolCallId} part={part} dontes={addToolApprovalResponse} />;
                   default:
                     return null;
                 }
@@ -98,11 +110,11 @@ export function Chat() {
           <input
             value={szoveg}
             onChange={(e) => setSzoveg(e.target.value)}
-            placeholder={urlapVar ? "Előbb dönts a fenti feltevésekről" : "Kérdezz a folyamataidról"}
+            placeholder={dontesreVar ? "Előbb dönts a fenti kérdésről" : "Kérdezz a folyamataidról"}
             aria-label="Üzenet"
-            disabled={urlapVar}
+            disabled={dontesreVar}
           />
-          {dolgozik ? <button type="button" onClick={stop}>Leállítás</button> : <button disabled={urlapVar}>Küldés</button>}
+          {dolgozik ? <button type="button" onClick={stop}>Leállítás</button> : <button disabled={dontesreVar}>Küldés</button>}
         </form>
       </main>
 

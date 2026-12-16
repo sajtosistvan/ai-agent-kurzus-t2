@@ -71,6 +71,11 @@ summary { cursor: pointer; font-size: 13px; color: var(--halvany); }
 .mezok { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; font-size: 13px; }
 .mezok label small { display: inline; }
 .mezok .mezohiba { display: block; color: var(--hiba); }
+.jovahagyas { border-color: var(--kiemel); }
+.jovahagyas dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 14px; }
+.jovahagyas dt { color: var(--halvany); }
+.jovahagyas dd { margin: 0; }
+.gombok button { white-space: nowrap; }
 .gombok { display: flex; gap: 8px; margin-top: 14px; }
 
 .debug { border-left: 1px solid var(--vonal); background: var(--lap); padding: 14px; overflow-y: auto; font: 12px/1.5 ui-monospace, monospace; }
