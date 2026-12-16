@@ -55,5 +55,7 @@ Amit kóddal el lehet dönteni (szám, eszközhívás, adatbázis állapota), az
 ## Kiadás
 
 ```
-PR → CI (típusok, tesztek, build) + eval + code review → merge → Railway deploy → /api/health
+PR → CI (típusok, tesztek, build) + eval + code review → merge a main ágra
+   → UAT kiadás → /api/health → elfogadás
+   → ugyanaz a commit a production ágra → éles kiadás → /api/health
 ```
