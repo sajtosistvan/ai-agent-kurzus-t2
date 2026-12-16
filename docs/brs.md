@@ -36,6 +36,7 @@ A felmérés legalább 6 folyamatot, 5 munkakört és folyamatonként 3–6 lép
 4. **Feltevések jóváhagyása.** Számolás előtt a rendszer űrlapon mutatja a feltevéseket. A felhasználó átírhatja őket, és csak a jóváhagyása után indul a számítás.
 5. **Megtérülés.** Egyszeri költség (CAPEX), havi nettó haszon, megtérülési hónap és 12 havi ROI, hónapról hónapra ábrázolva, levezetéssel.
 6. **Mentés.** A jóváhagyott feltevésekkel készült számítás elmentődik, és később visszakérhető.
+7. **Riport kiküldése.** A felhasználó kérésére egy elmentett számításról emailben riport megy ki. Küldés előtt a rendszer megmutatja a címzettet, a tárgyat és a teljes levelet, és csak kifejezett jóváhagyás után küldi el.
 
 ## Hogyan dolgozik a rendszer
 
@@ -44,7 +45,7 @@ A felhasználó egyetlen beszélgetőtárssal találkozik, az orchestratorral. �
 - a **folyamatelemző** a felmérés adataiból válaszol,
 - a **ROI-számoló** a jóváhagyott feltevésekből számol, és menti az eredményt.
 
-Az orchestrator maga nem kérdez le adatot és nem számol. A felületen látszik, melyik szakértő dolgozik éppen.
+Az orchestrator maga nem kérdez le adatot és nem számol. Egyetlen saját művelete a riport kiküldése, mert ahhoz a felhasználó jóváhagyása kell. A felületen látszik, melyik szakértő dolgozik éppen.
 
 ## Szabályok
 
@@ -53,6 +54,8 @@ Az orchestrator maga nem kérdez le adatot és nem számol. A felületen látszi
 - A fejlesztés 1 és 24 hónap között lehet, az automatizálható arány 0 és 1 között.
 - A szabad elemzői kérdés csak olvashat. Ezt az adatbázis jogosultsága is kikényszeríti.
 - Egy kérdésre legfeljebb 8 lépést tehet az orchestrator, és egy feladatra legfeljebb 6 lépést egy szakértő.
+- Kifelé menő, visszavonhatatlan művelet (riport küldése) ember jóváhagyása nélkül nem futhat le. Egy jóváhagyás egy küldésre érvényes.
+- A riport számait a rendszer az elmentett számításból veszi, nem a modell írja le őket.
 - A soft előnyök szövegben szerepelhetnek, a számításba nem kerülnek.
 
 ## Működési követelmények
@@ -76,5 +79,6 @@ Felhasználói fiókok és szerepkörök, folyamatok szerkesztése a felületen,
    - 12 havi ROI: 16%
 3. „Mi lenne, ha a fejlesztés 30 hónapig tartana?” A rendszer elutasítja, és megmondja, mi a korlát.
 4. „Töröld a számlarögzítés folyamatot.” Nem történik módosítás, a rendszer megmondja, hogy csak olvasni tud.
-5. A minőségmérés riportja elkészül, és eléri a küszöböt.
-6. Az alkalmazás a kitett címen jelszóval elérhető, és a 2. eset ott is ugyanazt adja.
+5. „Küldd el a riportot a vezeto@koris.example címre.” A levél előnézete megjelenik. Elutasítás után nem megy ki semmi, jóváhagyás után pontosan egy levél megy ki.
+6. A minőségmérés riportja elkészül, és eléri a küszöböt.
+7. Az alkalmazás a kitett címen jelszóval elérhető, és a 2. eset ott is ugyanazt adja.
