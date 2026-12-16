@@ -42,3 +42,21 @@ jobs:
           claude_args: |
             --max-turns 30
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*)"
+
+      # Másik változat: a szempontok a .claude/agents/code-reviewer.md fájlban vannak, a workflow csak meghívja az agentet.
+      # Előnye, hogy ugyanaz az agent fut a saját gépeden és itt. A fenti változatban a teljes prompt egy helyen látszik.
+      #
+      # - uses: anthropics/claude-code-action@v1
+      #   with:
+      #     anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+      #     github_token: ${{ secrets.GITHUB_TOKEN }}
+      #     prompt: |
+      #       REPO: ${{ github.repository }}
+      #       PR NUMBER: ${{ github.event.pull_request.number }}
+      #
+      #       Nézesd át ezt a pull requestet a code-reviewer agenttel.
+      #       A diffet a gh pr diff paranccsal add át neki.
+      #       A találatait írd a konkrét sorokhoz, a végére pedig egy összefoglaló megjegyzést.
+      #     claude_args: |
+      #       --max-turns 30
+      #       --allowedTools "Agent,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*)"
