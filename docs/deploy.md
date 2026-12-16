@@ -46,7 +46,9 @@ Ha hibára fut, mondd meg az okát, és még ne javíts semmit.
 
 Eszközök: `connect-service-source`, `list-deployments`, `get-logs`
 
-A kiadás menetét a `railway.json` írja le: build, majd `pnpm db:setup` (migráció, olvasó felhasználó, mintaadat), indítás, végül `/api/health`. Ha az ellenőrzés nem sikerül, a korábbi változat fut tovább.
+A kiadás menete: `pnpm build`, majd `pnpm start`. A `start` előbb a `pnpm db:setup` parancsot futtatja (migráció, olvasó felhasználó, mintaadat), és csak utána indítja a szervert. Ha a migráció hibázik, az alkalmazás nem indul el.
+
+A `web` szolgáltatás beállításainál add meg a Healthcheck Path értékét: `/api/health`. Így hibás kiadásnál a korábbi változat fut tovább.
 
 ### 4. Cím és ellenőrzés
 

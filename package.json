@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "pnpm db:setup && next start",
     "typecheck": "tsc --noEmit",
     "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
     "db:setup": "node --env-file-if-exists=.env src/db/setup.ts",
