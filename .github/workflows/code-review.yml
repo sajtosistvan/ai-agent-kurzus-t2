@@ -1,0 +1,44 @@
+name: Code review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Nézd át ezt a pull requestet, magyarul. A projekt szabályai a CLAUDE.md fájlban, a követelmények a docs/brs.md fájlban vannak.
+
+            Ezekre figyelj, ebben a sorrendben:
+            1. Biztonság: lefuthat-e a modell által írt SQL-ből írás, kikerülhet-e titok a böngészőbe vagy a naplóba.
+            2. Jóváhagyás: indulhat-e ROI-számítás a felhasználó jóváhagyása nélkül.
+            3. Helyesség: egyezik-e a számítás a BRS szabályaival.
+            4. Szerepek: hozzáfér-e az orchestrator közvetlenül adathoz vagy számításhoz.
+
+            Csak valós, indokolható hibát jelezz, a konkrét sorhoz fűzött megjegyzésben. Stílust ne kommentálj.
+            A végén írj egy összefoglaló megjegyzést: mehet-e a PR, és ha nem, miért nem.
+          claude_args: |
+            --max-turns 30
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*)"
