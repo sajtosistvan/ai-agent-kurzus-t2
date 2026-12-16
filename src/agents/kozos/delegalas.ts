@@ -8,43 +8,53 @@ import {
   type UIMessage,
 } from "ai";
 
-// Egy szakértő futtatása az orchestrator eszközeként.
+// DELEGÁLÁS: az orchestrator egy eszközhívással elindít egy szakértő agentet.
 //
-// A szakértő külön kontextusban dolgozik: csak a feladatot kapja meg, a beszélgetést nem.
-// Minden yield a szakértő eddigi teljes üzenete, ezért a böngésző élőben látja, melyik eszközt hívja.
+//   orchestrator ── feladat ──► szakértő agent ── minden lépés, élőben ──► böngésző
+//        ▲                             │
+//        └──── csak az összefoglaló ◄──┘
+//
+// delegalas()     a felső út: futtatja a szakértőt, és továbbadja a lépéseit
+// osszefoglalo()  az alsó út: kiveszi, amit az orchestrator modellje lát belőle
 
+// Mennyi ideig és hány tokenért dolgozott az agent. A debug panel mutatja.
 export type Meresek = { agent?: string; ms?: number; tokenek?: number };
 
-// A szakértő üzenete a saját eszközeinek típusaival: ebből dolgozik a felület.
+// A szakértő üzenete, a saját eszközeinek típusaival. Ebből tudja a felület, milyen részek jöhetnek.
 export type SzakertoUzenet<TOOLS extends ToolSet> = UIMessage<Meresek, UIDataTypes, InferUITools<TOOLS>>;
 
+// async function*: nem egyszer ad vissza eredményt, hanem menet közben többször (yield).
 export async function* delegalas<TOOLS extends ToolSet, OPCIOK = never>(
   nev: string,
   agent: ToolLoopAgent<OPCIOK, TOOLS>,
   feladat: string,
-  abortSignal: AbortSignal | undefined,
+  abortSignal: AbortSignal | undefined, // ha a felhasználó leállítja a választ, a szakértő is megáll
   opciok?: OPCIOK, // amit a kód ad át a szakértőnek, a modell megkerülésével
 ): AsyncGenerator<SzakertoUzenet<TOOLS>> {
   const kezdet = Date.now();
-  const futas = await agent.stream({ prompt: feladat, abortSignal, options: opciok } as Parameters<typeof agent.stream>[0]);
 
-  const uzenetek = readUIMessageStream({
-    terminateOnError: true,
-    stream: toUIMessageStream({
-      stream: futas.stream,
-      sendReasoning: false,
-      onError: (hiba) => (hiba instanceof Error ? hiba.message : String(hiba)),
-      messageMetadata: ({ part }) =>
-        part.type === "finish"
-          ? { agent: nev, ms: Date.now() - kezdet, tokenek: part.totalUsage.totalTokens }
-          : undefined,
-    }),
+  // 1. INDÍTÁS: a szakértő csak a feladatot kapja meg, a beszélgetést nem.
+  const hivas = { prompt: feladat, abortSignal, options: opciok } as Parameters<typeof agent.stream>[0];
+  const futas = await agent.stream(hivas);
+
+  // 2. FORDÍTÁS: a modell eseményeiből a felület eseményei lesznek. A végére odaírjuk a mérést.
+  const esemenyek = toUIMessageStream({
+    stream: futas.stream,
+    sendReasoning: false,
+    onError: (hiba) => (hiba instanceof Error ? hiba.message : String(hiba)),
+    messageMetadata: ({ part }) =>
+      part.type === "finish" ? { agent: nev, ms: Date.now() - kezdet, tokenek: part.totalUsage.totalTokens } : undefined,
   });
-  for await (const uzenet of uzenetek) yield uzenet as SzakertoUzenet<TOOLS>;
+
+  // 3. ÖSSZERAKÁS: az apró eseményekből mindig a teljes, eddigi üzenet áll össze.
+  //    Minden yield lecseréli az előzőt a böngészőben, ezért látszik élőben, hol tart a szakértő.
+  for await (const uzenet of readUIMessageStream({ stream: esemenyek, terminateOnError: true })) {
+    yield uzenet as SzakertoUzenet<TOOLS>;
+  }
 }
 
-// Az orchestrator modellje csak a szakértő záró összefoglalóját látja, a részleteket nem.
+// Az orchestrator modellje csak a szakértő utolsó szövegét kapja meg. Így a kontextusa rövid marad.
 export function osszefoglalo(uzenet: UIMessage): { type: "text"; value: string } {
-  const utolso = uzenet.parts.findLast((p) => p.type === "text");
-  return { type: "text", value: utolso?.text ?? "A szakértő nem adott összefoglalót." };
+  const utolsoSzoveg = uzenet.parts.findLast((resz) => resz.type === "text");
+  return { type: "text", value: utolsoSzoveg?.text ?? "A szakértő nem adott összefoglalót." };
 }
