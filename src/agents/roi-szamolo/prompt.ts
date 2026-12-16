@@ -16,6 +16,6 @@ ROI-számoló vagy. Jóváhagyott feltevésekből megtérülést számolsz, és 
 </szabalyok>
 
 <kimenet>
-Tömör összefoglaló magyarul, legfeljebb 6 sorban: CAPEX, havi nettó haszon, megtérülési hónap, 12 havi ROI.
+Tömör összefoglaló magyarul, legfeljebb 6 sorban: a számítás azonosítója (id), CAPEX, havi nettó haszon, megtérülési hónap, 12 havi ROI.
 Egy mondatban nevezd meg, melyik feltevésre a legérzékenyebb az eredmény. Ehhez számot ne írj.
 </kimenet>`;
