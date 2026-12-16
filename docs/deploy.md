@@ -39,6 +39,12 @@ Most add meg a felületen az `ANTHROPIC_API_KEY` és az `APP_JELSZO` értékét.
 
 ### 3. Forrás és első kiadás
 
+Ha a `production` ág még nem létezik, egyszer hozd létre az elfogadott commitból:
+
+~~~
+git push origin <elfogadott commit>:refs/heads/production
+~~~
+
 ~~~
 Kösd a web szolgáltatást a GitHub-repó production ágához, és kövesd a kiadást a naplóból, amíg el nem készül.
 Ha hibára fut, mondd meg az okát, és még ne javíts semmit.
