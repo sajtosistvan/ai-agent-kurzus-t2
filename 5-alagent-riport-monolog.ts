@@ -46,6 +46,7 @@ const kerdesElore: string =
   `Könyvelőiroda vagyunk. Havonta 1200 bejövő számlát rögzítünk kézzel, egy számla 5 perc.
 A könyvelő teljes óraköltsége 6000 Ft. Az agent a munka 70 százalékát tudná átvenni.
 Az AI-használat havi 40 000 Ft lenne.
+Egy fejlesztési hónap 850.000 Forint.
 A fejlesztés 3 hónap, utána 4 hónap alatt éri el a teljes hatást. Megéri?`;
 
 console.log("\n=== FŐ AGENT: 1. PROMPT ===");

@@ -13,6 +13,7 @@
   },
   "include": [
     "*.ts",
-    "fazis-4-agent-loop/**/*.ts"
+    "fazis-4-agent-loop/**/*.ts",
+    "ai-sdk/**/*.ts"
   ]
 }
